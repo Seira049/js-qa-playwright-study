@@ -100,7 +100,7 @@ export default defineConfig({
 });
 ```
 
-We checked this pattern with Playwright 1.65.1: a value from the `.env` file reached the tests through `process.env`. If the file is missing, `loadEnvFile` throws `ENOENT`, which is why the example checks that the file exists first. In CI there is usually no `.env` file, because the secrets arrive as real environment variables. We checked both cases with Playwright 1.65.1: without a `.env` file the config loads and uses the environment's values. The Playwright docs show the same idea with the `dotenv` package, which older projects use.
+We checked this pattern with Playwright 1.65.1: a value from the `.env` file reached the tests through `process.env`, and with no `.env` file the config still loads and uses the environment's values. If the file is missing, `loadEnvFile` throws `ENOENT`, which is why the example checks that the file exists first. In CI there is usually no `.env` file, because the secrets arrive as real environment variables. The Playwright docs show the same idea with the `dotenv` package, which older projects use.
 
 A variable that's **already set** in the environment (for example by CI) wins over the value in the file. That's what lets CI supply real secrets while your laptop uses the `.env` file.
 

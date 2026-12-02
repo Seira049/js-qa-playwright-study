@@ -335,7 +335,7 @@ console.log(matches);
 
 ## 2.5 Converting text into numbers
 
-Text you read from a web page arrives as **text**, even when it looks like a number. In Playwright, for example, `locator.textContent()` is typed `string | null`, so `"3"` from a cart badge is a string, not the number `3`, and TypeScript makes you handle the `null` case before you call string methods on it. To do maths or compare numbers, convert first.
+Text you read from a web page arrives as **text**, even when it looks like a number. In Playwright, for example, `locator.textContent()` is typed `string | null` (a string or `null`; section 2.9 explains this notation), so `"3"` from a cart badge is a string, not the number `3`, and TypeScript makes you handle the `null` case before you call string methods on it. To do maths or compare numbers, convert first.
 
 ```js run
 console.log(Number("42"), Number("19.99"), Number("  7  "));

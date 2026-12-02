@@ -334,7 +334,7 @@ console.log(summarise(results));
 ```checks
 __book.test("summarise counts statuses", () => { const s = summarise(results); return s.passed === 2 && s.failed === 1 && s.skipped === 1; });
 __book.test("summarise adds up totalMs (2870)", () => summarise(results).totalMs === 2870);
-__book.test("Status is a union of exactly passed, failed and skipped", () => { const m = /type\s+Status\s*=\s*((?:\s*\|?\s*["'][a-z]+["'])+)\s*(?![|\w"'])/.exec(__book.source); return !!m && [...m[1].matchAll(/["']([a-z]+)["']/g)].map((x) => x[1]).sort().join(",") === "failed,passed,skipped"; });
+__book.test("Status is a union of exactly passed, failed and skipped", () => { const m = /type\s+Status\s*=\s*((?:\s*\|?\s*["'][a-z]+["'])+)[ \t]*(?:;|\r?\n(?!\s*\|)|$)/.exec(__book.source); return !!m && [...m[1].matchAll(/["']([a-z]+)["']/g)].map((x) => x[1]).sort().join(",") === "failed,passed,skipped"; });
 __book.test("TestResult is an interface with an optional error", () => /interface\s+TestResult\b/.test(__book.source) && /error\s*\?\s*:\s*string/.test(__book.source));
 __book.test("summarise's parameter is typed as TestResult[]", () => /summarise\s*\(\s*\w+\s*:\s*(TestResult\[\]|Array<TestResult>)/.test(__book.source));
 ```

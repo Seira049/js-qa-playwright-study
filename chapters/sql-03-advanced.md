@@ -261,7 +261,7 @@ If `email` is `x' OR '1'='1`, the query becomes `... WHERE email = 'x' OR '1'='1
 
 ### A runnable example with node:sqlite
 
-Node.js includes a SQLite module, `node:sqlite` (added in v22.5.0; its stability label depends on your Node.js version, and it was "release candidate" in the Node.js 24 docs we used). The class is called `DatabaseSync` in Node.js 24.18.0, which this book tests with. Newer Node.js versions call it `Database` and keep `DatabaseSync` as a deprecated alias, so check your version's docs. The practice project uses it to check the sample database from a Playwright test:
+Node.js includes a SQLite module, `node:sqlite` (added in v22.5.0; its stability label depends on your Node.js version, and it was "release candidate" in the Node.js 24 docs we used). The class is called `DatabaseSync` in Node.js 24.18.0, which this book tests with. Newer Node.js versions call it `Database` and keep `DatabaseSync` as a deprecated alias. On such a version you can write `import { Database } from "node:sqlite"` and `new Database(":memory:")` in the example below. Check your version's docs. The practice project uses it to check the sample database from a Playwright test:
 
 ```ts title="practice/tests/db.spec.ts"
 import { test, expect } from "@playwright/test";
@@ -410,5 +410,5 @@ Every query and result was run with SQLite 3.54.1 (through sql.js 1.17.0). The P
 - SQLite, *Window functions*: [sqlite.org/windowfunctions.html](https://www.sqlite.org/windowfunctions.html)
 - SQLite, *EXPLAIN QUERY PLAN*: [sqlite.org/eqp.html](https://www.sqlite.org/eqp.html)
 - SQLite, *SQL expressions* (`EXISTS`, `IN`, NULL handling): [sqlite.org/lang_expr.html](https://www.sqlite.org/lang_expr.html)
-- Node.js docs, *SQLite* (`node:sqlite`, `DatabaseSync`, prepared statements, stability): [nodejs.org/api/sqlite.html](https://nodejs.org/api/sqlite.html)
+- Node.js docs, *SQLite* (`node:sqlite`, `DatabaseSync` and its newer name `Database`, prepared statements, stability): [nodejs.org/api/sqlite.html](https://nodejs.org/api/sqlite.html)
 - OWASP, *SQL Injection Prevention Cheat Sheet* (use parameterized queries): [cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html](https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html)

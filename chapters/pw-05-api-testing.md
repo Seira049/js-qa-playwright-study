@@ -114,7 +114,7 @@ test("create, read, and delete a user", async ({ request }) => {
   const headers = { Authorization: `Bearer ${token}` };
 
   // 2. Create a user. The email is unique (it contains a random UUID), so parallel tests and repeated runs don't collide on it.
-  const email = `chen-${crypto.randomUUID()}@test.io`;
+  const email = `chen-${crypto.randomUUID()}@test.io`; // crypto is a Node.js global: no import needed
   const created = await request.post("/api/users", { headers, data: { name: "Chen Wu", email } });
   expect(created.status()).toBe(201);
   const user = await created.json();
@@ -271,7 +271,7 @@ test("deleting an unknown user", async ({ request }) => {
     "why": "`toMatchObject` checks the listed properties only. `toEqual` with every key would also fail on extra properties."
   },
   {
-    "q": "Why use `email: `user-${crypto.randomUUID()}@test.io`` in a create test?",
+    "q": "Why put `crypto.randomUUID()` in the email of a create test?",
     "options": [
       "Emails must contain numbers",
       "So parallel tests and repeated runs don't collide on the same email",

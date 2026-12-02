@@ -16,3 +16,6 @@ practice/blob-report/
 practice/node_modules
 tools/node_modules/
 tools/.work/
+
+# AI review reports (working files)
+.agents/

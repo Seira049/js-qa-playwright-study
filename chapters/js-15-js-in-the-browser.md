@@ -88,7 +88,7 @@ Only **one** argument can be passed. To send several values, pass an object or a
 
 ### What can come back
 
-The return value travels from the browser back to Node.js, so it must be **serialisable** data: strings, numbers, booleans, `null`, arrays, and plain objects. The API docs add that `NaN`, `Infinity`, `-Infinity`, and `-0` also survive the trip, and that a non-serialisable result comes back as `undefined`. A DOM element is not data: it belongs to the page. (The docs say a non-serialisable result becomes `undefined`, but when we returned `document.querySelector("h1")` with Playwright 1.65.1, the test received a placeholder string, `"ref: <Node>"`. Either way, you don't get the element.) Return the information you need instead, such as its text or an attribute. If the function returns a promise (an `async` function), `evaluate` waits for it.
+The return value travels from the browser back to Node.js, so it must be **serialisable** data: strings, numbers, booleans, `null`, arrays, and plain objects. The API docs add that `NaN`, `Infinity`, `-Infinity`, and `-0` also survive the trip. A DOM element is not data: it belongs to the page. (The docs say a non-serialisable result becomes `undefined`, but when we returned `document.querySelector("h1")` with Playwright 1.65.1, the test received a placeholder string, `"ref: <Node>"`. Either way, you don't get the element.) Return the information you need instead, such as its text or an attribute. If the function returns a promise (an `async` function), `evaluate` waits for it.
 
 ### locator.evaluate: start from an element
 

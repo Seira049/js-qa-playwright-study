@@ -41,7 +41,9 @@ for (const [id, practices] of Object.entries(VARIANTS)) for (const t of Object.k
 const { server, base } = await startServer();
 const browser = await chromium.launch();
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice(7); // run one chapter: --only=checkpoint-2
 for (const [chapter, practices] of Object.entries(VARIANTS)) {
+  if (ONLY && chapter !== ONLY) continue;
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(e.message));

@@ -222,9 +222,7 @@ Note the difference: `square` is the function itself; `square(5)` *calls* it and
 
 ### Scope: where a variable is visible
 
-(`if (true) { … }`, used in the next example, runs the block when the condition is true. Chapter 7 covers `if`.)
-
-A variable declared with `let` or `const` exists only inside the `{ … }` block where it's declared. Code outside the block can't see it:
+A variable declared with `let` or `const` exists only inside the `{ … }` block where it's declared. Code outside the block can't see it. (The `if (true) { … }` below just runs its block, because the condition is true. Chapter 7 covers `if`.)
 
 ```js run
 if (true) {
@@ -260,7 +258,7 @@ user-1 user-2 user-3
 order-1
 ```
 
-Each generator has its own `count`, which nothing else can change. In real tests you'd usually add something unique per run too, such as `Date.now()` or a random value, so data from different runs doesn't collide.
+Each generator has its own `count`, which nothing else can change. In real tests you'd usually add something unique per run too, such as a random value (`crypto.randomUUID()`), so data from different runs doesn't collide. Chapter 21 explains why a timestamp isn't enough.
 
 ### Keep helpers predictable
 

@@ -187,7 +187,7 @@ console.log(original);
 [ 1, 2, 3 ]
 ```
 
-Mutating shared test data is a common cause of tests that pass alone but fail when run together. Prefer the methods that return a new array. (`toSorted` and friends are newer. They need Node.js 20 or later, and a browser from 2023 or later: Chrome 110, Firefox 115 or Safari 16. The playground runs your code in your browser, so the browser version matters there. In your own test project, Node.js matters, and the Node.js versions Playwright lists as supported all have them.)
+Mutating shared test data is a common cause of tests that pass alone but fail when run together. Prefer the methods that return a new array. (`toSorted` and friends are newer. They need Node.js 20 or later, and a recent browser: Chrome 110, Firefox 115 or Safari 16 or later. The playground runs your code in your browser, so the browser version matters there. In your own test project, Node.js matters, and the Node.js versions Playwright lists as supported all have them.)
 
 ## 5.4 Objects
 

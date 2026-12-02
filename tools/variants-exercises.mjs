@@ -34,10 +34,13 @@ export const EXERCISE_VARIANTS = {
         no("isOrder is only typed as boolean", mut("checkpoint-2", T, ["export function isOrder(value: unknown): value is Order {", "export function isOrder(value: unknown): boolean {"])),
         no("isOrder is not exported", mut("checkpoint-2", T, ["export function isOrder", "function isOrder"])),
         ok("revenue accumulator in another key order", mut("checkpoint-2", T, ["{ paid: 0, pending: 0, cancelled: 0 }", "{ cancelled: 0, pending: 0, paid: 0 }"])),
+        ok("isOrder as an arrow function", mut("checkpoint-2", T, ["export function isOrder(value: unknown): value is Order {", "export const isOrder = (value: unknown): value is Order => {"])),
+        ok("types exported with export type { }", mut("checkpoint-2", T, ["export type Status =", "type Status ="], ["export interface Order", "interface Order"], ["export const STATUSES =", "export type { Status, Order };\nexport const STATUSES ="])),
         no("isOrder accepts a createdAt that is not a date", mut("checkpoint-2", T, ["typeof v.createdAt === \"string\" &&\n    !Number.isNaN(new Date(v.createdAt).getTime())", "typeof v.createdAt === \"string\""])),
         no("revenue is not rounded", mut("checkpoint-2", T, ["  for (const s of STATUSES) totals[s] = Math.round(totals[s] * 100) / 100;\n", ""])),
         no("customers not sorted", mut("checkpoint-2", T, [".toSorted()", ""])),
         no("ValidationError index is off by one", mut("checkpoint-2", T, ["throw new ValidationError(index);", "throw new ValidationError(index + 1);"])),
+        no("required names exported only under other names", mut("checkpoint-2", T, ["export function isOrder", "function isOrder"], ["export function parseOrders", "function parseOrders"], ["export const STATUSES =", "export { isOrder as hiddenIsOrder, parseOrders as hiddenParseOrders };\nexport const STATUSES ="])),
       ];
     })(),
   },
@@ -182,6 +185,7 @@ export const EXERCISE_VARIANTS = {
       const T = "Turn helpers into a module";
       return [
         ok("export list at the end", mut("js-08", T, ["export const DEFAULT_TIMEOUT", "const DEFAULT_TIMEOUT"], ["export function buildOrder", "function buildOrder"], ["// Another file", "export { DEFAULT_TIMEOUT, buildOrder };\n// Another file"])),
+        ok("formatTotal exported as default in an export list", mut("js-08", T, ["export default function formatTotal", "function formatTotal"], ["// Another file", "export { formatTotal as default };\n// Another file"])),
         no("nextId exported too", mut("js-08", T, ["function nextId", "export function nextId"])),
         no("formatTotal is a named export", mut("js-08", T, ["export default function formatTotal", "export function formatTotal"])),
         no("no exports at all", mut("js-08", T, ["export const", "const"], ["export default function", "function"], ["export function", "function"])),
@@ -237,6 +241,7 @@ export const EXERCISE_VARIANTS = {
       return [
         ok("if/else counting", mut("js-11", T, ["    summary[r.status]++;          // r.status is \"passed\" | \"failed\" | \"skipped\"\n", '    if (r.status === "passed") summary.passed++;\n    else if (r.status === "failed") summary.failed++;\n    else summary.skipped++;\n'])),
         ok("union without a semicolon", mut("js-11", T, ['type Status = "passed" | "failed" | "skipped";', 'type Status = "passed" | "failed" | "skipped"'])),
+        no("extra string member, with if/else counting", mut("js-11", T, ['type Status = "passed" | "failed" | "skipped";', 'type Status = "passed" | "failed" | "skipped" | string;'], ["    summary[r.status]++;          // r.status is \"passed\" | \"failed\" | \"skipped\"\n", '    if (r.status === "passed") summary.passed++;\n    else if (r.status === "failed") summary.failed++;\n    else summary.skipped++;\n'])),
         no("union with an extra string member", mut("js-11", T, ['type Status = "passed" | "failed" | "skipped";', 'type Status = "passed" | "failed" | "skipped" | string;'])),
         ok("union over several lines", mut("js-11", T, ['type Status = "passed" | "failed" | "skipped";', 'type Status =\n  | "passed"\n  | "failed"\n  | "skipped";'])),
         no("totalMs never added", mut("js-11", T, ["    summary.totalMs += r.durationMs;\n", ""])),

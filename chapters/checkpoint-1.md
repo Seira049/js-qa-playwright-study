@@ -1,6 +1,6 @@
 Time to put Chapters 1 to 8 together. In this project you'll write the helper module that turns a list of test results into a short run report, the kind of summary a test runner prints at the end. You'll use variables, strings and template literals, arrays and objects, functions, control flow and errors, and `export`.
 
-The book checks your module automatically with **ten checks**. They tell you which part isn't right yet, without giving away how to write it. Take your time: this is bigger than a practice.
+The book checks your module automatically. The checks tell you which part isn't right yet, without giving away how to write it. Take your time: this is bigger than a practice.
 
 ## The brief
 

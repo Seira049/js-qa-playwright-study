@@ -164,7 +164,7 @@ await expect(page.getByTestId("cart-count")).toHaveText("0");
 
 `page.once` handles only the **next** dialog. `page.on("dialog", …)` handles every dialog until you remove it. The handler gets a `dialog` object with `message()`, `type()`, `accept()`, and `dismiss()`.
 
-**Warning:** as soon as you register a dialog listener (`page.on` or `page.once`), Playwright stops dismissing dialogs for you, so your handler **must** call `accept()` or `dismiss()`. A listener that only logs `dialog.message()` leaves the dialog open, and the click that opened it waits until the test times out. We checked this: the log line printed, and then the test failed with `locator.click: Test timeout exceeded`. The error points at the click, not at the listener.
+**Warning:** as soon as you register a dialog listener (`page.on` or `page.once`), Playwright stops dismissing dialogs for you, so your handler **must** call `accept()` or `dismiss()`. A listener that only logs `dialog.message()` leaves the dialog open, and the click that opened it waits until the test times out. We checked this: the log line printed, and then the test failed with `locator.click: Test timeout of 30000ms exceeded` (30 seconds is the default). The error points at the click, not at the listener.
 
 ## 19.6 Don't wait for time
 

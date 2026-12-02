@@ -240,15 +240,19 @@ console.log(err.name, "|", err.message, "|", err instanceof Error);
 Error | Login failed | true
 ```
 
-In Node.js, an uncaught error prints the message and a stack trace, like the `ReferenceError` in Chapter 1. For example, a file `check.mjs` that contains only `throw new Error("Element not found: #login");` prints this (the path and the last lines differ on your computer):
+In Node.js, an uncaught error prints the message and a stack trace, like the `ReferenceError` in Chapter 1. For example, a file `check.mjs` that contains only `throw new Error("Element not found: #login");` prints this (the path, and the line numbers inside Node.js, differ on your computer):
 
 ```text
 file:///Users/you/qa/check.mjs:1
 throw new Error("Element not found: #login");
       ^
+
 Error: Element not found: #login
     at file:///Users/you/qa/check.mjs:1:7
     at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
 Node.js v24.18.0
 ```
 

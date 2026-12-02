@@ -51,7 +51,7 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The last command starts the practice server automatically (see `webServer` below) and runs the tests. The practice site has:
+The practice project itself needs **Node.js 22 or later**, because one of its tests uses the `node:sqlite` module (Appendix C). The last command starts the practice server automatically (see `webServer` below) and runs the tests. The practice site has:
 
 - `/practice/login.html`: a sign-in form. The valid login is `qa@test.io` / `correct-password`.
 - `/practice/dashboard.html`: a product list with search, sorting, an "in stock" filter, a cart counter, and a confirmation dialog. The products come from `/practice/api/products.json`, which Chapter 22 mocks.
@@ -106,7 +106,7 @@ export default defineConfig({
 | `use.trace` | record a trace (a step-by-step recording) when a test is retried. Chapter 23 covers it. |
 | `projects` | named setups, usually one per browser. The `setup` project is used in Chapter 20. |
 | `webServer` | start the app before the tests, and wait until `url` responds |
-| `PORT` | not a Playwright setting: the first lines read the `PORT` environment variable, so you can run the shop on another port when 3000 is busy (`PORT=3100 npx playwright test`). Checkpoint 3 uses this to start several shops side by side. |
+| `PORT` | not a Playwright setting: the first lines read the `PORT` environment variable, so you can run the shop on another port when 3000 is busy (`PORT=3100 npx playwright test`, or in Windows PowerShell `$env:PORT = "3100"; npx playwright test`). Checkpoint 3 uses this to run its checks one after another, each against its own shop on its own port, so a server left running from the previous check is never reused. |
 | `reuseExistingServer` | when a server already answers at `url`, use it instead of starting a new one. That is off in CI, and also off when the `BUG` variable is set. Checkpoint 3 sets `BUG` to serve a deliberately broken shop, and a healthy server left running must not be reused for it. |
 
 `!!process.env.CI` uses the `!!` from Chapter 3 to turn the environment variable into `true` or `false`.
