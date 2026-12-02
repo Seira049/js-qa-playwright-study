@@ -24,3 +24,30 @@ export async function startServer() {
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   return { server, base: `http://127.0.0.1:${server.address().port}` };
 }
+// ---- book contents ----
+export function bookChapters() {
+  const win = {};
+  new Function("window", fs.readFileSync(path.join(ROOT, "book.js"), "utf8"))(win);
+  return win.BOOK.parts.flatMap((p) => p.chapters).filter((c) => c.file);
+}
+// The ```solution of the practice/exercise with this title, found in the chapter's Markdown.
+export function solutionOf(chapterId, title) {
+  const ch = bookChapters().find((c) => c.id === chapterId);
+  if (!ch) throw new Error(`No chapter ${chapterId}`);
+  const md = fs.readFileSync(path.join(ROOT, ch.file), "utf8");
+  const i = md.indexOf(`title="${title}"`);
+  if (i < 0) throw new Error(`No task "${title}" in ${chapterId}`);
+  const m = /```solution\n([\s\S]*?)\n```/.exec(md.slice(i));
+  if (!m) throw new Error(`No solution for "${title}"`);
+  return m[1] + "\n";
+}
+// A variant made by changing the book's own solution. Each pair is [from, to];
+// "from" must exist (so a variant never silently stops testing what it says).
+export function mut(chapterId, title, ...pairs) {
+  let s = solutionOf(chapterId, title);
+  for (const [from, to] of pairs) {
+    if (!s.includes(from)) throw new Error(`variants: "${from.slice(0, 50)}" not found in the solution of "${title}"`);
+    s = s.split(from).join(to);
+  }
+  return s;
+}

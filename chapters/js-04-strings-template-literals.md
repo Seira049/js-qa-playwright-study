@@ -366,10 +366,12 @@ console.log(heading, total, orderId, summary);
 ```
 
 ```checks
+const __other = () => __book.rerun((s) => s.replace(/const headingText = .*/, 'const headingText = "  Hi  ";').replace(/const totalText = .*/, 'const totalText = "Total: $1,000.25";').replace(/const confirmationText = .*/, 'const confirmationText = "Your order ORD-12 is in.";'), "heading", "total", "orderId", "summary");
 __book.test('heading is "Order Summary"', () => heading === "Order Summary");
 __book.test("total is the number 2450.5", () => typeof total === "number" && total === 2450.5);
 __book.test('orderId is "ORD-88213"', () => orderId === "ORD-88213");
 __book.test("orderId uses match()", () => /\.match\(/.test(__book.source));
+__book.test("all four values follow the page text (try other texts)", () => { const r = __other(); return !!r && r[0] === "Hi" && r[1] === 1000.25 && r[2] === "ORD-12" && r[3] === "Order ORD-12: $1000.25"; });
 __book.test('summary is "Order ORD-88213: $2450.5"', () => summary === "Order ORD-88213: $2450.5");
 __book.test("summary uses a template literal", () => /`[^`]*\$\{[^`]*`/.test(__book.source));
 ```
@@ -406,7 +408,9 @@ console.log(isWelcome);
 
 ```checks
 __book.test("isWelcome is true", () => isWelcome === true);
-__book.test("isWelcome ignores case (toLowerCase, toUpperCase, or a regex with i)", () => /toLowerCase\(\)|toUpperCase\(\)|\/[^/\n]+\/i/.test(__book.source));
+const __says = (text) => __book.rerun((s) => s.replace(/const pageText = .*/, "const pageText = " + JSON.stringify(text) + ";"), "isWelcome")?.[0];
+__book.test("isWelcome ignores case", () => __says("welcome") === true && __says("Welcome back") === true && __says("WELCOME") === true);
+__book.test("isWelcome is false when the page says something else", () => __says("Goodbye") === false);
 ```
 
 ```solution

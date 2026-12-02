@@ -466,14 +466,15 @@
     book.check(label, pass);
   };
   book.source = ""; // the learner's own code, with comments removed (exercises only)
-  // Run the learner's code again with a small change (for example another input
+  book.jsSource = ""; // the same code as JavaScript (TypeScript types removed). rerun() patches this one.
+  // Run the learner's code (as JavaScript) again with a small change (for example another input
   // value) and read some of its variables, so a check can test what the code DOES
   // instead of what it looks like. patch(source) returns the changed source; names
   // are top-level variables to return. Returns an array, or undefined if it threw.
   book.rerun = (patch, ...names) => {
     try {
       const quiet = { log() {}, info() {}, warn() {}, error() {}, debug() {}, table() {}, group() {}, groupEnd() {} };
-      return new Function("console", patch(book.source) + "\n;return [" + names.join(",") + "];")(quiet);
+      return new Function("console", patch(book.jsSource) + "\n;return [" + names.join(",") + "];")(quiet);
     } catch { return undefined; }
   };
   book.inspect = inspect;
@@ -567,6 +568,9 @@
   self.onmessage = async (e) => {
     const { code, source } = e.data;
     book.source = typeof source === "string" ? stripComments(source) : "";
+    // rerun() can't run "export" lines, so they are removed from this copy.
+    book.jsSource = (typeof e.data.jsSource === "string" ? stripComments(e.data.jsSource) : book.source)
+      .replace(/^\s*export\s*\{[^}]*\}\s*;?\s*$/gm, "").replace(/^export\s+(default\s+)?/gm, "");
     const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
     try {
       await import(url);

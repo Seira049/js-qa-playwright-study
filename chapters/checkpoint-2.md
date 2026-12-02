@@ -73,6 +73,7 @@ __book.test("revenueByStatus totals every status, rounded", () => JSON.stringify
 __book.test("revenueByStatus has every status even when empty", () => { const r: any = revenueByStatus([]); return r.paid === 0 && r.pending === 0 && r.cancelled === 0; });
 __book.test("latestOrder finds the newest order", () => latestOrder(__orders)?.id === 3 && latestOrder([]) === undefined);
 __book.test("customersWithMultipleOrders is sorted", () => JSON.stringify(customersWithMultipleOrders(__orders)) === '["ana@test.io","ben@test.io"]');
+__book.test("customersWithMultipleOrders sorts whatever the order of the orders", () => { const o = (id: number, customer: string) => ({ ...__good, id, customer }); return JSON.stringify(customersWithMultipleOrders([o(1, "zed@t.io"), o(2, "amy@t.io"), o(3, "zed@t.io"), o(4, "amy@t.io"), o(5, "solo@t.io")])) === '["amy@t.io","zed@t.io"]'; });
 ```
 
 ```hint

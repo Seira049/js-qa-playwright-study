@@ -325,7 +325,7 @@ console.log(lastLetter, buildProduct({ price: 99 }), request, perCategory);
 __book.test("lastItem([1, 2, 3]) is 3", () => lastItem([1, 2, 3]) === 3);
 __book.test("lastItem([]) is undefined", () => lastItem([]) === undefined);
 __book.test('lastItem works for strings ("b")', () => lastItem(["a", "b"]) === "b");
-__book.test("lastItem is generic (<T>)", () => /function\s+lastItem\s*<\s*\w+\s*>/.test(__book.source));
+__book.test("lastItem is generic (<T>)", () => /function\s+lastItem\s*<\s*\w+\s*>|lastItem\s*=\s*<\s*\w+\s*,?\s*>/.test(__book.source));
 __book.test("buildProduct() returns the defaults", () => JSON.stringify(buildProduct()) === '{"id":1,"name":"Test Product","price":10,"category":"books"}');
 __book.test("buildProduct({ price: 99 }) overrides the price", () => buildProduct({ price: 99 }).price === 99 && buildProduct({ price: 99 }).name === "Test Product");
 __book.test("buildProduct uses Partial<Product>", () => /Partial\s*<\s*Product\s*>/.test(__book.source));

@@ -390,6 +390,7 @@ __book.test("daysBetween gives 30 for the order", () => daysBetween(order.create
 __book.test("daysBetween handles half days (12 hours = 0.5)", () => daysBetween("2026-03-01T00:00:00Z", "2026-03-01T12:00:00Z") === 0.5);
 __book.test('formatUtcDate(order.createdAt) is "Mar 1, 2026" (not Mar 2)', () => formatUtcDate(order.createdAt) === "Mar 1, 2026");
 __book.test("formatUtcDate names the UTC time zone", () => /timeZone\s*:\s*["']UTC["']/.test(__book.source));
+__book.test("formatUtcDate works for other dates", () => formatUtcDate("2026-12-25T01:00:00Z") === "Dec 25, 2026" && formatUtcDate("2026-07-04T23:59:00Z") === "Jul 4, 2026");
 __book.test('isValidIso is false for "soon" and ""', () => isValidIso("soon") === false && isValidIso("") === false);
 __book.test("isValidIso is true for a real ISO date", () => isValidIso("2026-03-01T00:00:00Z") === true);
 ```
@@ -444,6 +445,7 @@ __book.test('duplicates is ["smoke"]', () => JSON.stringify(duplicates) === '["s
 __book.test('missing is ["checkout"]', () => JSON.stringify(missing) === '["checkout"]');
 __book.test('unexpected is ["payments"]', () => JSON.stringify(unexpected) === '["payments"]');
 __book.test("uses a Map or a Set", () => /new\s+(Map|Set)\b/.test(__book.source));
+__book.test("the answers follow the tags (try other tags)", () => { const r = __book.rerun((s) => s.replace(/const actualTags = .*/, 'const actualTags = ["login", "login", "y"];'), "duplicates", "missing", "unexpected"); const j = (a) => JSON.stringify([...a].sort()); return !!r && j(r[0]) === '["login"]' && j(r[1]) === '["checkout","search","smoke"]' && j(r[2]) === '["y"]'; });
 ```
 
 ```solution

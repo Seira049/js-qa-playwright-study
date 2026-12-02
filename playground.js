@@ -158,7 +158,7 @@
    * Runs JavaScript. Returns { stop(), finished: Promise<"done"|"timeout"|"stopped"> }.
    * onEvent receives { type: "log"|"error"|"check", ... } messages.
    */
-  function runJs(js, onEvent, source) {
+  function runJs(js, onEvent, source, jsSource) {
     const worker = new Worker("runner.js");
     let settle;
     const finished = new Promise((r) => { settle = r; });
@@ -180,7 +180,7 @@
       onEvent({ type: "error", text: e.message || "The code could not run." });
       end("done");
     };
-    worker.postMessage({ code: js, source });
+    worker.postMessage({ code: js, source, jsSource });
     return { stop: () => end("stopped"), finished };
   }
 
@@ -302,6 +302,11 @@
       }
       if (stopped) { statusLine.textContent = "Stopped."; result.reason = "stopped"; return result; }
       out.problems(result.problems);
+      // The learner's own code as JavaScript, for __book.rerun (TypeScript types removed).
+      let jsSource = opts.source;
+      if (lang === "ts" && typeof opts.source === "string") {
+        try { jsSource = (await compile(opts.source, lang)).js; } catch { /* rerun then fails its check */ }
+      }
       handle = runJs(js, (msg) => {
         if (msg.type === "log") {
           if (msg.level === "error") out.error(msg.text);
@@ -314,7 +319,7 @@
           result.checks.push(msg);
           out.check(msg.label, msg.pass);
         }
-      }, opts.source);
+      }, opts.source, jsSource);
       result.reason = await handle.finished;
       statusLine.remove();
       if (result.reason === "timeout") out.status(`Stopped after ${TIME_LIMIT_MS / 1000} seconds (time limit). Check for a loop that never ends.`);

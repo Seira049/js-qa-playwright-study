@@ -4,8 +4,10 @@
 //   - the common WRONG answers and any "cheat" that skips the point (pass: false)
 //
 // Shape: { chapterId: { "Practice title": [{ label, pass, code }] } }
+// The ```exercise blocks are in variants-exercises.mjs (merged at the bottom).
+import { EXERCISE_VARIANTS } from "./variants-exercises.mjs";
 
-export const VARIANTS = {
+const PRACTICES = {
   "js-01": {
     "Add your first type annotation": [
       { label: "annotation + print", pass: true, code: "const testsFailed: number = 2;\nconsole.log(testsFailed);\n" },
@@ -122,3 +124,5 @@ export const VARIANTS = {
     ],
   },
 };
+export const VARIANTS = {};
+for (const src of [PRACTICES, EXERCISE_VARIANTS]) for (const [id, tasks] of Object.entries(src)) Object.assign((VARIANTS[id] ||= {}), tasks);

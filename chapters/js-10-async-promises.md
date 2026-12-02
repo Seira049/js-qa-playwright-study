@@ -370,7 +370,6 @@ const __result = await loadDashboard(3);
 const __ms = Date.now() - __start;
 __book.test('loadDashboard(3) returns { name: "User 3", orderCount: 2 }', () => __result.name === "User 3" && __result.orderCount === 2);
 __book.test("both requests run in parallel (well under 200 ms)", () => __result.name === "User 3" && __ms < 180);
-__book.test("loadDashboard uses Promise.all", () => /Promise\.all\(/.test(__book.source));
 __book.test('dashboard is { name: "User 7", orderCount: 2 }', () => dashboard.name === "User 7" && dashboard.orderCount === 2);
 ```
 

@@ -441,6 +441,7 @@ __book.test('classify(1000) is "slow"', () => classify(1000) === "slow");
 __book.test('classify(-5) and classify(NaN) are "invalid"', () => classify(-5) === "invalid" && classify(NaN) === "invalid");
 __book.test("slowCount is 2", () => slowCount === 2);
 __book.test("slowCount is counted with for...of", () => /for\s*\(\s*const\s+\w+\s+of\s+timings\s*\)/.test(__book.source));
+__book.test("slowCount follows the timings (try other timings)", () => __book.rerun((s) => s.replace(/const timings = .*/, "const timings = [5, 1000, 5000, 20, 7000];"), "slowCount")?.[0] === 3);
 ```
 
 ```solution

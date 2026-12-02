@@ -634,9 +634,9 @@ const priceText = "19.99";
 ```checks
 __book.test("maxRetries is 3", () => maxRetries === 3);
 __book.test("maxRetries is declared with const", () => /\bconst\s+maxRetries\b/.test(__book.source));
-__book.test("attempts is declared with let and is now 1", () => /\blet\s+attempts\b/.test(__book.source) && attempts === 1);
+__book.test("attempts is declared with let, starts at 0 and is now 1", () => /\blet\s+attempts\s*(:\s*number\s*)?=\s*0\b/.test(__book.source) && attempts === 1);
 __book.test("price is the number 19.99", () => typeof price === "number" && price === 19.99);
-__book.test("price is converted from priceText", () => /Number\(\s*priceText\s*\)/.test(__book.source));
+__book.test("price is converted from priceText (another text gives another price)", () => __book.rerun((s) => s.replace(/const priceText = .*/, 'const priceText = "5.5";'), "price")?.[0] === 5.5);
 __book.test("lastError is null", () => lastError === null);
 ```
 
@@ -672,6 +672,7 @@ console.log(statusCode, isVisible, userName);
 __book.test("statusCode is still 404", () => statusCode === 404);
 __book.test("isVisible is still false", () => isVisible === false);
 __book.test('userName is still "qa_ana"', () => userName === "qa_ana");
+__book.test("no annotation is any or unknown", () => !/:\s*(any|unknown)\b/.test(__book.source));
 ```
 
 ```solution

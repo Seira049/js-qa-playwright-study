@@ -305,10 +305,14 @@ console.log(isSuccess, displayName, size);
 
 ```checks
 __book.test("isSuccess is true for 204", () => isSuccess === true);
-__book.test("isSuccess uses >= and <", () => /statusCode\s*>=\s*200/.test(__book.source) && /statusCode\s*<\s*300|statusCode\s*<=\s*299/.test(__book.source));
+const __with = (name, value) => (s) => s.replace(new RegExp("const " + name + " = [^;]*;"), "const " + name + " = " + value + ";");
+const __is = (code) => __book.rerun(__with("statusCode", code), "isSuccess")?.[0];
+__book.test("isSuccess is false for 199 and 300, true for 200 and 299", () => __is(199) === false && __is(300) === false && __is(200) === true && __is(299) === true);
 __book.test('displayName is "Guest"', () => displayName === "Guest");
+__book.test("displayName is the nickname when there is one", () => __book.rerun(__with("nickname", '"Ana"'), "displayName")?.[0] === "Ana");
 __book.test("size is 0 (not 20)", () => size === 0);
-__book.test("size uses ??", () => /pageSize\s*\?\?\s*20/.test(__book.source));
+__book.test("size is 20 only when pageSize is null", () => __book.rerun(__with("pageSize", "null"), "size")?.[0] === 20 && __book.rerun(__with("pageSize", "5"), "size")?.[0] === 5);
+__book.test("size uses ??", () => /\?\?/.test(__book.source));
 ```
 
 ```solution
@@ -340,9 +344,9 @@ console.log(idMatches, noErrors);
 
 ```checks
 __book.test("idMatches is false", () => idMatches === false);
-__book.test("idMatches uses ===", () => /responseId\s*===\s*expectedId|expectedId\s*===\s*responseId/.test(__book.source));
+__book.test("idMatches is true when the types match too (42 and 42)", () => __book.rerun((s) => s.replace(/const responseId = [^;]*;/, "const responseId = 42;"), "idMatches")?.[0] === true);
 __book.test("noErrors is true", () => noErrors === true);
-__book.test("noErrors checks the array's length", () => /errors\.length/.test(__book.source));
+__book.test("noErrors is false when there is an error", () => __book.rerun((s) => s.replace(/const errors = \[\];/, 'const errors = ["boom"];'), "noErrors")?.[0] === false);
 ```
 
 ```solution

@@ -504,6 +504,9 @@ __book.test("allIdsAreNumbers is true", () => allIdsAreNumbers === true);
 __book.test("allIdsAreNumbers uses every", () => /\.every\(/.test(__book.source));
 __book.test("totalMatches is true", () => totalMatches === true);
 __book.test("totalMatches compares with the array's length", () => /users\.length/.test(__book.source));
+const __body = (change) => __book.rerun(change, "emails", "activeQaCount", "adminEmail", "allIdsAreNumbers", "totalMatches");
+__book.test("the answers follow the data: another viewer becomes a qa, the total changes", () => { const r = __body((s) => s.replace('role: "viewer"', 'role: "qa"').replace("total: 4", "total: 5")); return !!r && r[1] === 2 && r[4] === false && r[0].length === 4; });
+__book.test("the answers follow the data: no admin, a string id, another email", () => { const r = __body((s) => s.replace('role: "admin"', 'role: "qa"').replace("id: 104", 'id: "104"').replace("dee@test.io", "zed@test.io")); return !!r && r[2] === undefined && r[3] === false && r[0][3] === "zed@test.io"; });
 ```
 
 ```solution
