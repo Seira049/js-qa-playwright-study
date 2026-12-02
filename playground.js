@@ -84,7 +84,7 @@
     // JavaScript files: report syntax errors only (no type checking).
     ts.javascriptDefaults.setDiagnosticsOptions({ noSemanticValidation: true, noSyntaxValidation: false });
     ts.typescriptDefaults.setEagerModelSync(true);
-    const bookTypes = "declare const __book: {\n  logs: string[];\n  calls: unknown[][];\n  errors: string[];\n  source: string;\n  check(label: string, pass: boolean): void;\n  test(label: string, fn: () => unknown): void;\n};\n";
+    const bookTypes = "declare const __book: {\n  logs: string[];\n  calls: unknown[][];\n  errors: string[];\n  source: string;\n  rerun(patch: (source: string) => string, ...names: string[]): unknown[] | undefined;\n  check(label: string, pass: boolean): void;\n  test(label: string, fn: () => unknown): void;\n};\n";
     ts.typescriptDefaults.addExtraLib(bookTypes, "file:///book-globals.d.ts");
     ts.javascriptDefaults.addExtraLib(bookTypes, "file:///book-globals.d.ts");
     monaco.editor.setTheme("vs-dark");

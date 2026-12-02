@@ -309,19 +309,21 @@ true
 // The cart shows a total of 0.3. The code adds 0.1 and 0.2.
 const total = 0.1 + 0.2;
 
-// Make matches true by rounding total to 2 decimal places before comparing.
+// Make matches true without comparing the raw total to 0.3. Either round the
+// total first, or check that it is within a tiny distance of 0.3.
 const matches = total === 0.3;
 console.log(matches);
 ```
 
 ```hint
-`Math.round(total * 100) / 100` rounds to 2 decimal places.
+Round to 2 decimal places with `Math.round(total * 100) / 100`, then compare that to `0.3`. Another way that works: `Math.abs(total - 0.3) < 0.0001` (the distance between the two numbers is tiny).
 ```
 
 ```checks
+const sum2 = (s, to, target) => s.replace(/0\.1\s*\+\s*0\.2/, to).replace(/\b0\.3\b/g, target);
 __book.test("matches is true", () => matches === true);
-__book.test("matches is worked out from total (not typed in)", () => /matches\s*=\s*[^;]*\btotal\b/.test(__book.source));
-__book.test("total is rounded or compared with a tolerance (not compared exactly)", () => /Math\.round\(|toFixed\(|Math\.abs\(|EPSILON/.test(__book.source));
+__book.test("the comparison still works for another total (0.7 + 0.1 and 0.8)", () => __book.rerun((s) => sum2(s, "0.7 + 0.1", "0.8"), "matches")?.[0] === true);
+__book.test("and is false when the numbers really differ (0.7 + 0.1 and 0.9)", () => __book.rerun((s) => sum2(s, "0.7 + 0.1", "0.9"), "matches")?.[0] === false);
 ```
 
 ```solution
@@ -361,7 +363,8 @@ Going the other way, `String(404)` turns a number into the string `"404"`.
 // A badge on the page shows this text:
 const badgeText = "12 items";
 
-// count should be the NUMBER 12. Number(badgeText) gives NaN, so use parseInt.
+// count should be the NUMBER 12. Number(badgeText) gives NaN, so use parseInt
+// (with the radix 10). Another way that works: cut the text at the space first.
 const count = Number(badgeText);
 console.log(count, typeof count);
 ```
@@ -372,7 +375,8 @@ console.log(count, typeof count);
 
 ```checks
 __book.test("count is the number 12", () => count === 12);
-__book.test("count is worked out from badgeText (not typed in)", () => /count\s*=\s*[^;]*\bbadgeText\b/.test(__book.source));
+__book.test("count is read from badgeText (try another badge: 34 things gives 34)", () => __book.rerun((s) => s.replace(/(["'`])12 items\1/, '"34 things"'), "count")?.[0] === 34);
+__book.test("if you use parseInt, you pass the radix 10", () => !/\bparseInt\(/.test(__book.source) || /\bparseInt\([^;]*,\s*10\s*\)/.test(__book.source));
 ```
 
 ```solution
@@ -412,8 +416,11 @@ A comparison already gives `true` or `false`: `const isCreated = statusCode === 
 ```
 
 ```checks
+const withCode = (n) => (s) => s.replace(/\bstatusCode\s*=\s*201\b/, "statusCode = " + n);
 __book.test("isCreated is true", () => isCreated === true);
-__book.test("isCreated comes from a === comparison with statusCode", () => /isCreated\s*=\s*[^;]*\bstatusCode\b[^;]*===|isCreated\s*=\s*[^;]*===[^;]*\bstatusCode\b/.test(__book.source));
+__book.test("isCreated follows statusCode: false for 404", () => __book.rerun(withCode(404), "isCreated")?.[0] === false);
+__book.test("isCreated follows statusCode: false for 200", () => __book.rerun(withCode(200), "isCreated")?.[0] === false);
+__book.test("uses === (and no loose ==)", () => /===/.test(__book.source) && !/[^=!<>]==[^=]/.test(__book.source));
 ```
 
 ```solution
@@ -593,7 +600,10 @@ A union type lists the allowed types with `|`: `string | null`.
 
 ```checks
 __book.test("lastError is null", () => lastError === null);
-__book.test("the type is a union of string and null", () => /lastError\s*:\s*[^=]*\bstring\b[^=]*\|[^=]*=|lastError\s*:\s*[^=]*\|[^=]*\bstring\b[^=]*=/.test(__book.source) && /lastError\s*:\s*[^=]*\bnull\b/.test(__book.source));
+__book.test("the type is exactly string and null (no any, no undefined)", () => {
+  const m = /\blet\s+lastError\s*:\s*([^=;]+?)\s*=/.exec(__book.source);
+  return !!m && m[1].split("|").map((t) => t.trim()).sort().join("|") === "null|string";
+});
 ```
 
 ```solution

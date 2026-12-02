@@ -41,6 +41,9 @@ assistant. Read it before making a change.
     checkpoint.mjs              npm run checkpoint
     tests/solutions/            Solutions to the "Try it" tasks.
   tools/check.mjs             npm run check (see below).
+  tools/check-variants.mjs    npm run check:variants. Runs the right and wrong
+  tools/variants.mjs          answers listed in variants.mjs through every
+                              practice (see 3 and 4). lib.mjs: shared helpers.
   tools/build-pdf.mjs         npm run pdf -> JS-and-TS-for-QA.pdf
   tools/add-practices.py      Inserts practices into a chapter (see 4).
   JS-and-TS-for-QA.pdf        The PDF. Rebuild it after changing chapters.
@@ -59,9 +62,12 @@ assistant. Read it before making a change.
               so run all three after changing date, Intl, or fetch examples;
             npm run check -- --links checks that every source link works;
             npm run check -- --base=https://js-qa-playwright-study.vercel.app tests the live site;
-            npm run check:variants feeds tools/variants.mjs (right and wrong learner answers)
-            to every practice check, to prove each check accepts valid answers and rejects wrong ones;
-            add variants when you add or change a practice)
+            npm run check:variants runs only the practice-variant test)
+  npm run check already runs the variant test at the end (Chromium, whole
+  book). It feeds tools/variants.mjs (right and wrong learner answers) to
+  every ```practice, to prove each check accepts valid answers and rejects
+  wrong ones, and fails if a practice has no accepted or no rejected answer.
+  ```exercise blocks are only checked against their solutions, not variants.
 
   It also checks cross-references: every "Chapter N" and "section N.M" in the
   text must exist, and practice titles must be unique within a chapter.
@@ -92,7 +98,14 @@ assistant. Read it before making a change.
         ```checks      __book.test("label", () => condition);
         ```solution    one working answer
     __book.logs (printed lines), __book.calls (console.log arguments) and
-    __book.source (the learner's code) are available in checks.
+    __book.source (the learner's code, with comments removed, so a comment
+    can never satisfy a check) are available in checks.
+    __book.rerun(patch, "name", ...) runs the learner's code again after
+    patch(source) changes it (e.g. another input) and returns those variables.
+    Prefer it to a regex on the source: it tests what the code DOES, so
+    hard-coded answers fail. Example (js-02, "Read a count from the page").
+  - Every new practice also needs an entry in tools/variants.mjs: at least two
+    different correct answers and the common wrong ones and cheats.
     For SQL, ```checks holds the exact expected result table.
   - A good practice: one idea, a clear expected result, a starter that FAILS,
     checks that accept any correct answer and explain what's wrong.

@@ -13,8 +13,8 @@
 // Exits with code 1 if anything fails.
 import fs from "node:fs";
 import path from "node:path";
-import http from "node:http";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { startServer, PASSED } from "./lib.mjs";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
@@ -172,18 +172,9 @@ if (!NO_BROWSER) {
   const playwright = await import("@playwright/test");
   const engine = playwright[BROWSER];
   if (!engine) { console.log(`Unknown --browser=${BROWSER}`); process.exit(1); }
-  const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".md": "text/markdown", ".json": "application/json", ".sql": "text/plain", ".svg": "image/svg+xml" };
-  const server = http.createServer((req, res) => {
-    const p = path.join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname));
-    if (!p.startsWith(ROOT)) return res.writeHead(403).end();
-    const file = p.endsWith(path.sep) || p === ROOT ? path.join(p, "index.html") : p;
-    fs.readFile(file, (err, data) => {
-      if (err) return res.writeHead(404).end();
-      res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" }).end(data);
-    });
-  });
-  if (!BASE) await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  const base = BASE ? BASE.replace(/\/$/, "") : `http://127.0.0.1:${server.address().port}`;
+  const local = BASE ? null : await startServer();
+  const server = local?.server;
+  const base = BASE ? BASE.replace(/\/$/, "") : local.base;
   const browser = await engine.launch();
   console.log(`\nBrowser (${BROWSER})`);
   for (const ch of chapters) {
@@ -217,7 +208,7 @@ if (!NO_BROWSER) {
         await t.getByRole("button", { name: "✔ Check answer" }).click();
         await page.waitForFunction((idx) => document.querySelectorAll(".exercise")[idx].querySelector(".ex-summary, .run-output .out-error"), i, { timeout: 60000 });
         await page.waitForTimeout(150);
-        const pass = /All \d+ checks passed|The check passed/.test(await t.locator(".run-output").innerText());
+        const pass = PASSED.test(await t.locator(".run-output").innerText());
         if (!code && pass) fail(`${ch.id}: starter for "${title}" already passes`);
         if (code && !pass) fail(`${ch.id}: solution for "${title}" doesn't pass in the browser:\n${await t.locator(".run-output").innerText()}`);
         if (code && pass) tasksOk++;
@@ -231,6 +222,11 @@ if (!NO_BROWSER) {
   }
   await browser.close();
   if (!BASE) server.close();
+  // Also prove the practice checks accept right answers and reject wrong ones (local Chromium run only).
+  if (!BASE && !ONLY && BROWSER === "chromium") {
+    console.log("\nPractice variants");
+    if (spawnSync("node", [path.join(import.meta.dirname, "check-variants.mjs")], { stdio: "inherit" }).status !== 0) fail("practice variants (see above)");
+  }
 }
 
 console.log(failures ? `\n${failures} problem(s) found.` : "\nAll checks passed.");

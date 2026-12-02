@@ -282,8 +282,11 @@ In Node.js and Chrome this prints `TypeError: Cannot read properties of undefine
 ```practice js title="Read the error, then fix it"
 // 1. Run this first and read the error message: what type of error is it,
 //    and on which line?
-// 2. Fix the problem by changing the `const title` line only, so the output is:
-//    checking title / 3 / done
+// 2. Fix the problem by changing the `const title` line only, so the output is
+//    these three lines:
+//      checking title
+//      3
+//      done
 const title = undefined;
 console.log("checking title");
 console.log(title.length);

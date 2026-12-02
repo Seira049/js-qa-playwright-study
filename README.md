@@ -74,7 +74,7 @@ The SQL sample database is `chapters/sql/shop.sql`.
 ├── runner.js         # Web Worker that runs JS and formats console output like Node.js
 ├── sql-runner.js     # Web Worker that runs SQL with sql.js
 ├── practice/         # practice website + Playwright project (npm run checkpoint)
-├── tools/            # maintainer tools: npm run check, npm run pdf
+├── tools/            # maintainer tools: npm run check (includes the practice-variant test), npm run pdf
 ├── JS-and-TS-for-QA.pdf
 └── vercel.json
 ```
