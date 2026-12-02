@@ -16,4 +16,4 @@ npm run serve                # browse the site at http://localhost:3000/practice
 - Valid login: `qa@test.io` / `correct-password`
 - `tests/solutions/` holds the solutions to the chapters' "Try it" tasks, named by chapter number (e.g. `ch19.spec.ts`).
 - The API keeps data in memory; restarting the server resets it.
-- Requires Node.js 22 or later. No CI is configured, and nothing runs on GitHub.
+- Requires Node.js 22.13 or later (the database test uses `node:sqlite`). No CI is configured, and nothing runs on GitHub.

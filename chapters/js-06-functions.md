@@ -258,7 +258,7 @@ user-1 user-2 user-3
 order-1
 ```
 
-Each generator has its own `count`, which nothing else can change. In real tests you'd usually add something unique per run too, such as a random value (`crypto.randomUUID()`), so data from different runs doesn't collide. Chapter 21 explains why a timestamp isn't enough.
+Each generator has its own `count`, which nothing else can change. In real tests you'd usually add something unique per run too, such as a random value (`crypto.randomUUID()`), so data from different runs doesn't collide. A timestamp such as `Date.now()` isn't enough, because two tests can start in the same millisecond. Chapter 21 explains more.
 
 ### Keep helpers predictable
 

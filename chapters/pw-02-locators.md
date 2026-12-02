@@ -156,7 +156,7 @@ This test uses half of Part 1: `map` and arrow functions (Chapters 5–6), `repl
 > Run these in the `practice` folder. Compare with the solutions afterwards.
 
 1. On the dashboard, write a locator for the **Sort by** dropdown without using CSS.
-2. Write a locator for the **price** inside the "USB-C Cable" item, and assert it says `$9.50`. (Find the price by where it is in the item, not by its own text. Locating it by `$9.50` and then asserting `$9.50` could never fail for a wrong price.)
+2. Write a locator for the **price** inside the "USB-C Cable" item, and assert it says `$9.50`. (Find the price by its CSS class inside the item, not by its own text. Locating it by `$9.50` and then asserting `$9.50` could never fail for a wrong price.)
 3. Use codegen (`npx playwright codegen http://localhost:3000/practice/dashboard.html`) and hover over elements to see which locators it suggests.
 
 <details>
@@ -170,8 +170,7 @@ page.getByRole("combobox", { name: "Sort by" });
 
 // 2. Find the item, then search inside it
 const cable = page.getByRole("listitem").filter({ hasText: "USB-C Cable" });
-// Locate the price by the CSS class it has inside the item, and assert its text.
-// (Locating it by "$9.50" and then asserting "$9.50" could never fail for a wrong price.)
+// Locate the price by its CSS class inside the item, and assert its text.
 await expect(cable.locator(".price")).toHaveText("$9.50");
 ```
 

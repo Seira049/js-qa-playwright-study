@@ -4,7 +4,7 @@
 //
 // Serves the book and the practice pages at http://localhost:3000, plus a small
 // in-memory API used in the API-testing chapter. Data resets when it restarts.
-// Requires Node.js 22 or later. No dependencies.
+// Requires Node.js 22.13 or later (db.spec.ts uses node:sqlite). No dependencies.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import path, { extname, join, normalize, resolve, sep } from "node:path";

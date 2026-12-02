@@ -3,6 +3,7 @@
   "private": true,
   "description": "Practice project for the Playwright chapters of the JS & TS for QA book.",
   "type": "module",
+  "engines": { "node": ">=22.13" },
   "scripts": {
     "serve": "node server.mjs",
     "test": "playwright test",

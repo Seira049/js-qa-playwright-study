@@ -261,7 +261,7 @@ If `email` is `x' OR '1'='1`, the query becomes `... WHERE email = 'x' OR '1'='1
 
 ### A runnable example with node:sqlite
 
-Node.js includes a SQLite module, `node:sqlite` (added in v22.5.0; its stability label depends on your Node.js version, and it was "release candidate" in the Node.js 24 docs we used). The class is called `DatabaseSync` in Node.js 24.18.0, which this book tests with. Newer Node.js versions call it `Database` and keep `DatabaseSync` as a deprecated alias. On such a version you can write `import { Database } from "node:sqlite"` and `new Database(":memory:")` in the example below. Check your version's docs. The practice project uses it to check the sample database from a Playwright test:
+Node.js includes a SQLite module, `node:sqlite` (added in v22.5.0, and available without the `--experimental-sqlite` flag from v22.13.0 and v23.4.0; its stability label depends on your Node.js version, and it was "release candidate" in the Node.js 24 docs we used). The class is called `DatabaseSync` in Node.js 24.18.0, which this book tests with. Newer Node.js versions call it `Database` and keep `DatabaseSync` as a deprecated alias. On such a version you can write `import { Database } from "node:sqlite"` and `new Database(":memory:")` in the example below. Check your version's docs. The practice project uses it to check the sample database from a Playwright test:
 
 ```ts title="practice/tests/db.spec.ts"
 import { test, expect } from "@playwright/test";

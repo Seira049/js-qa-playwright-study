@@ -376,7 +376,8 @@ function formatUtcDate(iso: string): string {
 
 // 3. isValidIso(text): true if text parses to a date at all, false for things
 //    like "soon" or "". (This weaker test is deliberate here. For untrusted
-//    data, use the round trip from section 13.2, which also catches 30 February.)
+//    data, also compare the date you built back against the text you parsed,
+//    as section 13.2 does. That catches 30 February.)
 function isValidIso(text: string): boolean {
   return true;
 }

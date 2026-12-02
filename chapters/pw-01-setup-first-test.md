@@ -51,7 +51,7 @@ npx playwright install chromium
 npx playwright test
 ```
 
-The practice project itself needs **Node.js 22 or later**, because one of its tests uses the `node:sqlite` module (Appendix C). The last command starts the practice server automatically (see `webServer` below) and runs the tests. The practice site has:
+The practice project itself needs **Node.js 22.13 or later**, because one of its tests uses the `node:sqlite` module (Appendix C). Before 22.13, that module only worked with an extra `--experimental-sqlite` flag. The last command starts the practice server automatically (see `webServer` below) and runs the tests. The practice site has:
 
 - `/practice/login.html`: a sign-in form. The valid login is `qa@test.io` / `correct-password`.
 - `/practice/dashboard.html`: a product list with search, sorting, an "in stock" filter, a cart counter, and a confirmation dialog. The products come from `/practice/api/products.json`, which Chapter 22 mocks.

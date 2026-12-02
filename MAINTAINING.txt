@@ -63,7 +63,8 @@ assistant. Read it before making a change.
               so run all three after changing date, Intl, or fetch examples;
             npm run check -- --links checks that every source link works;
             npm run check -- --base=https://js-qa-playwright-study.vercel.app tests the live site;
-            npm run check:variants runs only the practice-variant test)
+            npm run check:variants runs only the practice-variant test;
+            npm run check:variants -- --only=checkpoint-2 runs it for one chapter)
   npm run check already runs the variant test at the end (Chromium, whole
   book). It feeds tools/variants.mjs (right and wrong learner answers) to
   every ```practice and ```exercise, to prove each check accepts valid answers

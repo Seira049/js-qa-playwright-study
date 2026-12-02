@@ -17,7 +17,7 @@ Write tests in `practice/tests/checkpoint/smoke.spec.ts` that cover:
 Rules, from Part 2:
 
 - Use user-facing locators (Chapter 18), and web-first assertions that retry (Chapter 19). No `waitForTimeout`.
-- Keep each test independent (Chapter 20): it must work on its own, in any order. The checker runs your suite **without** the `setup` project (`--no-deps`), so no new sign-in state is saved, and it serves the shop on its own ports (3300 and up). A sign-in file saved earlier belongs to another origin (Chapter 20, section 20.6), so it doesn't apply. Tests that need a signed-in user sign in themselves, for example through `LoginPage`. The page objects in `practice/pages/` are there to use.
+- Keep each test independent (Chapter 20): it must work on its own, in any order. The checker runs your suite **without** the `setup` project (`--no-deps`), so no new sign-in state is saved, and it serves the shop on its own ports (3300 and up). The sign-in this book saves is kept in local storage, and saved local storage belongs to one origin (Chapter 20, section 20.6), so a file saved earlier doesn't apply on those ports. Tests that need a signed-in user sign in themselves, for example through `LoginPage`. The page objects in `practice/pages/` are there to use.
 - Give each test a name that says what it proves.
 
 ## Check your suite

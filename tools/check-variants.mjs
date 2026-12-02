@@ -42,6 +42,7 @@ const { server, base } = await startServer();
 const browser = await chromium.launch();
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const ONLY = process.argv.find((a) => a.startsWith("--only="))?.slice(7); // run one chapter: --only=checkpoint-2
+if (ONLY !== undefined && !(ONLY in VARIANTS)) { console.log(`Unknown --only=${ONLY}. Known: ${Object.keys(VARIANTS).join(", ")}`); process.exit(1); }
 for (const [chapter, practices] of Object.entries(VARIANTS)) {
   if (ONLY && chapter !== ONLY) continue;
   const page = await browser.newPage();
@@ -84,5 +85,6 @@ for (const [chapter, practices] of Object.entries(VARIANTS)) {
 }
 await browser.close();
 server.close();
+if (total === 0) { console.log("\nNo variants were run."); process.exit(1); }
 console.log(wrong ? `\n${wrong} problem(s) in ${total} variants.` : `\nAll ${total} variants were judged correctly.`);
 process.exit(wrong ? 1 : 0);
