@@ -240,11 +240,16 @@ console.log(err.name, "|", err.message, "|", err instanceof Error);
 Error | Login failed | true
 ```
 
-In Node.js, an uncaught error prints the message and a stack trace, exactly like the `ReferenceError` in Chapter 1:
+In Node.js, an uncaught error prints the message and a stack trace, like the `ReferenceError` in Chapter 1. For example, a file `check.mjs` that contains only `throw new Error("Element not found: #login");` prints this (the path and the last lines differ on your computer):
 
 ```text
+file:///Users/you/qa/check.mjs:1
+throw new Error("Element not found: #login");
+      ^
 Error: Element not found: #login
     at file:///Users/you/qa/check.mjs:1:7
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+Node.js v24.18.0
 ```
 
 ### Catching errors
@@ -440,7 +445,7 @@ __book.test('classify(200) and classify(999) are "ok"', () => classify(200) === 
 __book.test('classify(1000) is "slow"', () => classify(1000) === "slow");
 __book.test('classify(-5) and classify(NaN) are "invalid"', () => classify(-5) === "invalid" && classify(NaN) === "invalid");
 __book.test("slowCount is 2", () => slowCount === 2);
-__book.test("slowCount is counted with for...of", () => /for\s*\(\s*const\s+\w+\s+of\s+timings\s*\)/.test(__book.source));
+__book.test("slowCount is counted with for...of", () => /for\s*\(\s*(const|let)\s+[^)]*\bof\b/.test(__book.source));
 __book.test("slowCount follows the timings (try other timings)", () => __book.rerun((s) => s.replace(/const timings = .*/, "const timings = [5, 1000, 5000, 20, 7000];"), "slowCount")?.[0] === 3);
 ```
 

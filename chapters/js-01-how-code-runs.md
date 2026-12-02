@@ -45,7 +45,7 @@ const testsFailed = 2;
 ```
 
 ```hint
-A type annotation goes **after the name**, before the `=`: `const name: type = value;`. Print it with `console.log(testsFailed);`.
+A type annotation goes **after the name**, before the `=`: `const name: type = value;`. (`const` declares a name whose value won't be reassigned. Chapter 2 explains it.) Print it with `console.log(testsFailed);`.
 ```
 
 ```checks

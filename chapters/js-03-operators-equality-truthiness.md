@@ -244,6 +244,8 @@ true true true
 
 ### Truthiness traps in tests
 
+The next example uses `if`: `if (condition) { … } else { … }` runs the first block when the condition is truthy and the second block otherwise. Chapter 7 covers `if` fully.
+
 ```js run
 const itemCount = 0;
 if (itemCount) {

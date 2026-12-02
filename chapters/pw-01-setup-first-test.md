@@ -1,4 +1,4 @@
-Part 1 taught the language. Part 2 puts it to work with **Playwright Test**, the test runner that drives real Chromium, Firefox, and WebKit browsers. This chapter gets you set up, explains what every line of a test does, and shows the commands you'll use every day.
+Part 1 taught the language. Parts 2 to 4 put it to work with **Playwright Test**, the test runner that drives real Chromium, Firefox, and WebKit browsers. This chapter gets you set up, explains what every line of a test does, and shows the commands you'll use every day.
 
 **In this chapter you will:**
 
@@ -8,7 +8,7 @@ Part 1 taught the language. Part 2 puts it to work with **Playwright Test**, the
 - run tests in different ways, and read the HTML report
 - record a test with codegen
 
-> **Playwright runs on your computer, not in this page.** It needs Node.js and real browsers, so the examples in Part 2 can't run in the playground. Every example here is part of the practice project and was run with **Playwright 1.65.1** before publishing.
+> **Playwright runs on your computer, not in this page.** It needs Node.js and real browsers, so the examples in Parts 2 to 4 can't run in the playground. Every example here is part of the practice project and was run with **Playwright 1.65.1** before publishing.
 
 ## 17.1 Installing Playwright in a new project
 
@@ -37,11 +37,11 @@ tests/
   example.spec.ts         # a minimal example test
 ```
 
-Playwright supports Node.js **22.x, 24.x, or 26.x** (from the system requirements in the Playwright docs). Check yours with `node --version`.
+The Playwright docs list the **latest 22.x, 24.x, or 26.x** Node.js releases as supported (system requirements), so stay on the newest patch release of your line. The package itself installs on Node.js 20 or later, but 20 isn't on the supported list. Check yours with `node --version`.
 
 ## 17.2 This book's practice project
 
-The book's repository includes a small practice website and a ready-made Playwright project, so you can run every example in Part 2 against the same pages.
+The book's repository includes a small practice website and a ready-made Playwright project, so you can run every example in Parts 2 to 4 against the same pages.
 
 ```bash
 git clone https://github.com/Seira049/js-qa-playwright-study.git
@@ -66,6 +66,9 @@ Here is the practice project's `playwright.config.ts`:
 ```ts title="practice/playwright.config.ts"
 import { defineConfig, devices } from "@playwright/test";
 
+// PORT lets you use another port if 3000 is busy:  PORT=3100 npx playwright test
+const PORT = process.env.PORT ?? "3000";
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
@@ -73,7 +76,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: "html",
   use: {
-    baseURL: "http://localhost:3000",
+    baseURL: `http://localhost:${PORT}`,
     trace: "on-first-retry",
   },
   projects: [
@@ -86,8 +89,8 @@ export default defineConfig({
   ],
   webServer: {
     command: "node server.mjs",
-    url: "http://localhost:3000/practice/login.html",
-    reuseExistingServer: !process.env.CI,
+    url: `http://localhost:${PORT}/practice/login.html`,
+    reuseExistingServer: !process.env.CI && !process.env.BUG,
   },
 });
 ```
@@ -103,6 +106,8 @@ export default defineConfig({
 | `use.trace` | record a trace (a step-by-step recording) when a test is retried. Chapter 23 covers it. |
 | `projects` | named setups, usually one per browser. The `setup` project is used in Chapter 20. |
 | `webServer` | start the app before the tests, and wait until `url` responds |
+| `PORT` | not a Playwright setting: the first lines read the `PORT` environment variable, so you can run the shop on another port when 3000 is busy (`PORT=3100 npx playwright test`). Checkpoint 3 uses this to start several shops side by side. |
+| `reuseExistingServer` | when a server already answers at `url`, use it instead of starting a new one. That is off in CI, and also off when the `BUG` variable is set. Checkpoint 3 sets `BUG` to serve a deliberately broken shop, and a healthy server left running must not be reused for it. |
 
 `!!process.env.CI` uses the `!!` from Chapter 3 to turn the environment variable into `true` or `false`.
 

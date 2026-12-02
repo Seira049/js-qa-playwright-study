@@ -164,6 +164,8 @@ await expect(page.getByTestId("cart-count")).toHaveText("0");
 
 `page.once` handles only the **next** dialog. `page.on("dialog", …)` handles every dialog until you remove it. The handler gets a `dialog` object with `message()`, `type()`, `accept()`, and `dismiss()`.
 
+**Warning:** as soon as you register a dialog listener (`page.on` or `page.once`), Playwright stops dismissing dialogs for you, so your handler **must** call `accept()` or `dismiss()`. A listener that only logs `dialog.message()` leaves the dialog open, and the click that opened it waits until the test times out. We checked this: the log line printed, and then the test failed with `locator.click: Test timeout exceeded`. The error points at the click, not at the listener.
+
 ## 19.6 Don't wait for time
 
 `page.waitForTimeout(ms)` pauses for a fixed time. The API docs say it *"should only be used for debugging. Tests using the timer in production are going to be flaky."* A fixed wait is either too short on a slow day (the test fails) or too long every other day (the suite is slow). Wait for something meaningful instead:
@@ -186,9 +188,8 @@ await expect(page.getByTestId("cart-count")).toHaveText("0");
 <summary>Show solutions</summary>
 
 ```ts
-import { test, expect } from "@playwright/test";
-
-async function signIn(page) {
+import { test, expect, type Page } from "@playwright/test";
+async function signIn(page: Page) {
   await page.goto("/practice/login.html");
   await page.getByLabel("Email").fill("qa@test.io");
   await page.getByLabel("Password").fill("correct-password");

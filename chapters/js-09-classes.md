@@ -221,7 +221,7 @@ Arrow functions don't have their own `this`. They use the `this` from where they
 
 ### Declaring fields
 
-In TypeScript, every field must be declared with its type. With `strict` on, a field must also be given a value, either where it's declared or in the constructor. Otherwise you get `Property 'name' has no initializer and is not definitely assigned in the constructor.`
+In TypeScript, every field must be **declared** in the class body. Assigning `this.name = …` in a method isn't enough. A field also needs a type, and you can write it (`name: string`) or let TypeScript work it out from the starting value (`private attempts = 0` is a `number`). With `strict` on, a field must also be given a value, either where it's declared or in the constructor. Otherwise you get `Property 'name' has no initializer and is not definitely assigned in the constructor.`
 
 ### readonly, private, public
 

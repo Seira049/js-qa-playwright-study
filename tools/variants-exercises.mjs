@@ -15,6 +15,8 @@ export const EXERCISE_VARIANTS = {
         no("formatDuration rounds down", mut("checkpoint-1", T, ["(ms / 1000).toFixed(1)", "Math.floor(ms / 100) / 10"])),
         no("buildReport does not throw for an empty list", mut("checkpoint-1", T, ['  if (results.length === 0) throw new Error("No results");\n', ""])),
         no("slowest finds the shortest test", mut("checkpoint-1", T, ["r.durationMs > best.durationMs", "r.durationMs < best.durationMs"])),
+        no("slowest keeps the last of a tie", mut("checkpoint-1", T, ["r.durationMs > best.durationMs", "r.durationMs >= best.durationMs"])),
+        ok("summarize with the keys in another order", mut("checkpoint-1", T, ["const counts = { total: results.length, passed: 0, failed: 0, skipped: 0 };", "const counts = { skipped: 0, failed: 0, passed: 0, total: results.length };"])),
         no("failedTitles is not sorted", mut("checkpoint-1", T, ["\n    .toSorted((a, b) => a.localeCompare(b))", ""])),
         no("failedTitles sorts the caller's array", mut("checkpoint-1", T, ["  return results\n    .filter", "  results.sort((a, b) => a.title.localeCompare(b.title));\n  return results\n    .filter"])),
       ];
@@ -29,7 +31,10 @@ export const EXERCISE_VARIANTS = {
           "  let latest: Order | undefined;\n  for (const o of orders) {\n    if (!latest || new Date(o.createdAt).getTime() > new Date(latest.createdAt).getTime()) latest = o;\n  }\n  return latest;\n",
           "  return orders.toSorted((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];\n"])),
         no("isOrder accepts any status string", mut("checkpoint-2", T, ["(STATUSES as readonly string[]).includes(v.status) &&\n    ", ""])),
-        no("isOrder accepts an impossible date", mut("checkpoint-2", T, ["typeof v.createdAt === \"string\" &&\n    !Number.isNaN(new Date(v.createdAt).getTime())", "typeof v.createdAt === \"string\""])),
+        no("isOrder is only typed as boolean", mut("checkpoint-2", T, ["export function isOrder(value: unknown): value is Order {", "export function isOrder(value: unknown): boolean {"])),
+        no("isOrder is not exported", mut("checkpoint-2", T, ["export function isOrder", "function isOrder"])),
+        ok("revenue accumulator in another key order", mut("checkpoint-2", T, ["{ paid: 0, pending: 0, cancelled: 0 }", "{ cancelled: 0, pending: 0, paid: 0 }"])),
+        no("isOrder accepts a createdAt that is not a date", mut("checkpoint-2", T, ["typeof v.createdAt === \"string\" &&\n    !Number.isNaN(new Date(v.createdAt).getTime())", "typeof v.createdAt === \"string\""])),
         no("revenue is not rounded", mut("checkpoint-2", T, ["  for (const s of STATUSES) totals[s] = Math.round(totals[s] * 100) / 100;\n", ""])),
         no("customers not sorted", mut("checkpoint-2", T, [".toSorted()", ""])),
         no("ValidationError index is off by one", mut("checkpoint-2", T, ["throw new ValidationError(index);", "throw new ValidationError(index + 1);"])),
@@ -231,6 +236,8 @@ export const EXERCISE_VARIANTS = {
       const T = "Model and summarise test results";
       return [
         ok("if/else counting", mut("js-11", T, ["    summary[r.status]++;          // r.status is \"passed\" | \"failed\" | \"skipped\"\n", '    if (r.status === "passed") summary.passed++;\n    else if (r.status === "failed") summary.failed++;\n    else summary.skipped++;\n'])),
+        ok("union without a semicolon", mut("js-11", T, ['type Status = "passed" | "failed" | "skipped";', 'type Status = "passed" | "failed" | "skipped"'])),
+        no("union with an extra string member", mut("js-11", T, ['type Status = "passed" | "failed" | "skipped";', 'type Status = "passed" | "failed" | "skipped" | string;'])),
         ok("union over several lines", mut("js-11", T, ['type Status = "passed" | "failed" | "skipped";', 'type Status =\n  | "passed"\n  | "failed"\n  | "skipped";'])),
         no("totalMs never added", mut("js-11", T, ["    summary.totalMs += r.durationMs;\n", ""])),
         no("Status has a made-up extra member", mut("js-11", T, ['type Status = "passed" | "failed" | "skipped";', 'type Status = "passed" | "failed" | "skipped" | "other";'])),

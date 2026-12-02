@@ -2,7 +2,7 @@ Tests check dates all the time: *was the order created today? does the subscript
 
 **In this chapter you will learn:**
 
-- how a `Date` stores time, and why months start at 0
+- how a `Date` stores time, and its surprises (months start at 0)
 - creating dates safely, and the difference between UTC and local time
 - comparing dates and doing date arithmetic
 - formatting dates and money with `Intl`, including a hidden-space trap
@@ -90,7 +90,7 @@ new Date("2026-02-30").toISOString();   // "2026-03-02T00:00:00.000Z"
 new Date("2026-02-30").toISOString();   // RangeError: Invalid Date
 ```
 
-We ran this in all four to be sure. So a test can't rely on `Number.isNaN(date.getTime())` alone to spot an impossible date: in most browsers it passes. A check that works the same everywhere is a **round trip**: build the date, turn it back into text, and see whether you get what you started with. A date that was moved won't match:
+We ran this in all four to be sure. So a test can't rely on `Number.isNaN(date.getTime())` alone to spot an impossible date: in most engines the date is accepted, so that check passes. A check that works the same everywhere is a **round trip**: build the date, turn it back into text, and see whether you get what you started with. A date that was moved won't match:
 
 ```js run
 function isRealDate(isoDate) {
@@ -374,7 +374,7 @@ function formatUtcDate(iso: string): string {
   return "";
 }
 
-// 3. isValidIso(text): true if text parses to a real date, false for things
+// 3. isValidIso(text): true if text parses to a date at all, false for things
 //    like "soon" or "".
 function isValidIso(text: string): boolean {
   return true;

@@ -17,7 +17,7 @@ test("create an admin user", async ({ request }) => {
   const headers = await authHeaders(request);
   const created = await request.post("/api/users", {
     headers,
-    data: { name: "Dee Admin", email: `dee-${Date.now()}@test.io`, role: "admin" },
+    data: { name: "Dee Admin", email: `dee-${crypto.randomUUID()}@test.io`, role: "admin" },
   });
   expect(created.status()).toBe(201);
   const user = await created.json();

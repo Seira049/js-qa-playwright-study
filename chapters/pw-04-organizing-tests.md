@@ -291,11 +291,13 @@ The saved file is plain JSON. For the practice site, it contains the user in loc
 }
 ```
 
+> **The saved state belongs to one origin.** An origin is the scheme, host, and port together, here `http://localhost:3000`. Playwright only applies the saved local storage to pages on that same origin. We ran the signed-in test against a server on another port with the same file: the dashboard loaded, but `Signed in as qa@test.io` never appeared. If you change the `PORT` (Chapter 17), run the `setup` project again to save a new file, and suspect this first when "signed in" tests fail but the sign-in itself works.
+
 > **Keep this file out of Git.** For a real application it contains session cookies or tokens, which are as sensitive as a password. The Playwright docs recommend creating `playwright/.auth` and adding it to `.gitignore`, and the practice project does.
 
 ## Try it
 
-1. Add a `cartCount()` method to `DashboardPage` that returns the cart count as a **number**. Use it in a test that adds one product and asserts the count is `1`. (Hint: `textContent()`, then `Number()`, as in Chapter 2.)
+1. Add a `cartCountValue()` method to `DashboardPage` that returns the cart count as a **number**. (`cartCount` is already taken by the locator.) Use it in a test that adds one product and asserts the count is `1`. (Hint: `textContent()`, then `Number()`, as in Chapter 2.)
 2. Add a fixture `signedInDashboard` that signs in through `LoginPage` and then gives the test a `DashboardPage`.
 3. Tag the "wrong password" test with `@negative` and run only that tag.
 
@@ -313,7 +315,7 @@ await expect(dashboardPage.cartCount).toHaveText("1");
 expect(await dashboardPage.cartCountValue()).toBe(1);
 ```
 
-The method is named `cartCountValue` because `cartCount` is already the locator. Reading the number is useful for calculations, but for the assertion itself `toHaveText` is better, because it retries.
+Reading the number is useful for calculations, but for the assertion itself `toHaveText` is better, because it retries.
 
 ```ts
 // 2. In fixtures/test.ts: add to the type, then:
@@ -395,7 +397,7 @@ npx playwright test --grep @negative
       "`npx playwright smoke`"
     ],
     "answer": 1,
-    "why": "Tags are part of the test's title for filtering, so `--grep` selects them."
+    "why": "`--grep` matches against the test title and its tags, so `--grep @smoke` selects every test tagged `@smoke`. With the `{ tag: \"@smoke\" }` form you don't need to write the tag in the title."
   }
 ]
 ```

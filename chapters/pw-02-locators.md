@@ -42,7 +42,7 @@ test("built-in locators", async ({ page }) => {
 
 The docs say: *"We recommend prioritizing role locators to locate elements, as it is the closest way to how users and assistive technology perceive the page."*
 
-Every element has a **role**: a `<button>` is a `button`, an `<h1>`–`<h6>` is a `heading`, an `<a href>` is a `link`, an `<input type="checkbox">` is a `checkbox`, an `<li>` is a `listitem`, and so on. The **accessible name** is usually its visible text, or its label for form fields.
+Most of the elements people interact with have a **role**: a `<button>` is a `button`, an `<h1>`–`<h6>` is a `heading`, an `<a href>` is a `link`, an `<input type="checkbox">` is a `checkbox`, an `<li>` is a `listitem`, and so on. The **accessible name** is usually its visible text, or its label for form fields. Plain containers such as `<div>` and `<span>` have no useful role, so for those you use the text locators described below.
 
 ```ts
 page.getByRole("button", { name: "Sign in" });
@@ -170,7 +170,9 @@ page.getByRole("combobox", { name: "Sort by" });
 
 // 2. Find the item, then search inside it
 const cable = page.getByRole("listitem").filter({ hasText: "USB-C Cable" });
-await expect(cable.getByText("$9.50")).toBeVisible();
+// Locate the price by its place in the item, and assert its text.
+// (Locating it by "$9.50" and then asserting "$9.50" could never fail for a wrong price.)
+await expect(cable.locator(".price")).toHaveText("$9.50");
 ```
 
 </details>

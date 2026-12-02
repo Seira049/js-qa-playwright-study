@@ -40,7 +40,7 @@ The TypeScript Handbook says type aliases and interfaces *"are very similar, and
 | | `interface` | `type` |
 |---|---|---|
 | Describes object shapes | yes | yes |
-| Can name **any** type (unions, strings, functions) | no | yes, e.g. `type Id = string \| number` |
+| Can name **any** type (unions, strings, numbers) | no | yes, e.g. `type Id = string \| number` |
 | Extending | `interface Admin extends User { … }` | `type Admin = User & { … }` |
 | Can be declared again to add fields | yes | no |
 
@@ -124,7 +124,7 @@ nothing OK 2.3
 |---|---|
 | `typeof x === "string"` | primitive type (`"string"`, `"number"`, `"boolean"`, …) |
 | `x === null`, `x !== undefined` | exact value |
-| `if (x)` | removes `null`, `undefined`, and other falsy values |
+| `if (x)` | removes `null` and `undefined`. For a `string` or `number`, `""` and `0` stay in the type, so compare explicitly when they matter (Chapter 3) |
 | `"permissions" in x` | whether an object has a property |
 | `x instanceof Error` | class (Chapter 7's `catch` example) |
 | `Array.isArray(x)` | array or not |
@@ -334,7 +334,7 @@ console.log(summarise(results));
 ```checks
 __book.test("summarise counts statuses", () => { const s = summarise(results); return s.passed === 2 && s.failed === 1 && s.skipped === 1; });
 __book.test("summarise adds up totalMs (2870)", () => summarise(results).totalMs === 2870);
-__book.test("Status is a union of exactly passed, failed and skipped", () => { const m = /type\s+Status\s*=\s*([^;]+);/.exec(__book.source); return !!m && m[1].split("|").map((t) => t.trim().replace(/^["']|["']$/g, "")).filter(Boolean).sort().join(",") === "failed,passed,skipped"; });
+__book.test("Status is a union of exactly passed, failed and skipped", () => { const m = /type\s+Status\s*=\s*((?:\s*\|?\s*["'][a-z]+["'])+)\s*(?![|\w"'])/.exec(__book.source); return !!m && [...m[1].matchAll(/["']([a-z]+)["']/g)].map((x) => x[1]).sort().join(",") === "failed,passed,skipped"; });
 __book.test("TestResult is an interface with an optional error", () => /interface\s+TestResult\b/.test(__book.source) && /error\s*\?\s*:\s*string/.test(__book.source));
 __book.test("summarise's parameter is typed as TestResult[]", () => /summarise\s*\(\s*\w+\s*:\s*(TestResult\[\]|Array<TestResult>)/.test(__book.source));
 ```

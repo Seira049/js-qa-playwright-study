@@ -24,7 +24,7 @@ A balanced suite has a few end-to-end tests against the real backend, and more f
 
 ## 22.2 Intercepting a request: page.route
 
-`page.route(urlPattern, handler)` intercepts every matching request. The handler decides what happens. **Register the route before the page makes the request**, so usually before `page.goto`:
+`page.route(urlPattern, handler)` intercepts the matching requests that the page makes. The handler decides what happens. (Two documented exceptions: it does not intercept requests that a **service worker** handles, so set `serviceWorkers: "block"` when you rely on interception, and it does not intercept the first request of a **popup** window, where you use `browserContext.route()` instead. The practice site uses neither.) **Register the route before the page makes the request**, so usually before `page.goto`:
 
 ```ts title="practice/tests/mocking.spec.ts"
 const PRODUCTS = "**/practice/api/products.json";

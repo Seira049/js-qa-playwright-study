@@ -12,7 +12,7 @@ test("dashboard locators", async ({ page }) => {
   await expect(page.getByLabel("Sort by")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Sort by" })).toBeVisible();
   const cable = page.getByRole("listitem").filter({ hasText: "USB-C Cable" });
-  await expect(cable.getByText("$9.50")).toBeVisible();
+  await expect(cable.locator(".price")).toHaveText("$9.50");
 });
 
 // Chapter 18: name matching is case-insensitive substring unless exact

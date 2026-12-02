@@ -113,8 +113,8 @@ test("create, read, and delete a user", async ({ request }) => {
   const { token } = await login.json();
   const headers = { Authorization: `Bearer ${token}` };
 
-  // 2. Create a user. The email is unique, so parallel tests and repeated runs never collide.
-  const email = `chen-${Date.now()}@test.io`;
+  // 2. Create a user. The email is unique (it contains a random UUID), so parallel tests and repeated runs don't collide on it.
+  const email = `chen-${crypto.randomUUID()}@test.io`;
   const created = await request.post("/api/users", { headers, data: { name: "Chen Wu", email } });
   expect(created.status()).toBe(201);
   const user = await created.json();
@@ -184,7 +184,7 @@ Ideas for negative cases: missing required fields, wrong types (`"age": "ten"`),
 
 ## 21.5 Keeping API tests reliable
 
-- **Make data unique.** Tests run in parallel (Chapter 17), and against a shared environment other people's tests run too. Fixed values like `chen@test.io` collide. Add something unique, such as `Date.now()` or `crypto.randomUUID()`.
+- **Make data unique.** Tests run in parallel (Chapter 17), and against a shared environment other people's tests run too. Fixed values like `chen@test.io` collide. Add something unique, such as `crypto.randomUUID()`. A timestamp from `Date.now()` is only precise to the millisecond, so two tests that start in the same millisecond get the same value.
 - **Clean up what you create**, ideally in a fixture's teardown so it runs even when the test fails (Chapter 22).
 - **Don't depend on order.** Each test should create what it needs. A test that only passes after another test has created a user breaks when it runs alone or in parallel.
 - **Check what matters.** Exact counts like `total === 2` break as soon as someone else adds data. Relationships like `total === users.length`, and the presence of the record you created, are more robust.
@@ -218,7 +218,7 @@ test("create an admin user", async ({ request }) => {
   const headers = await authHeaders(request);
   const created = await request.post("/api/users", {
     headers,
-    data: { name: "Dee Admin", email: `dee-${Date.now()}@test.io`, role: "admin" },
+    data: { name: "Dee Admin", email: `dee-${crypto.randomUUID()}@test.io`, role: "admin" },
   });
   expect(created.status()).toBe(201);
   const user = await created.json();
@@ -271,7 +271,7 @@ test("deleting an unknown user", async ({ request }) => {
     "why": "`toMatchObject` checks the listed properties only. `toEqual` with every key would also fail on extra properties."
   },
   {
-    "q": "Why use `email: `user-${Date.now()}@test.io`` in a create test?",
+    "q": "Why use `email: `user-${crypto.randomUUID()}@test.io`` in a create test?",
     "options": [
       "Emails must contain numbers",
       "So parallel tests and repeated runs don't collide on the same email",

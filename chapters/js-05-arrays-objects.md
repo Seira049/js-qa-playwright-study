@@ -187,7 +187,7 @@ console.log(original);
 [ 1, 2, 3 ]
 ```
 
-Mutating shared test data is a common cause of tests that pass alone but fail when run together. Prefer the methods that return a new array. (`toSorted` and friends are newer: they need Node.js 20 or later. Current Playwright already requires Node.js 22.x, 24.x, or 26.x, so you'll have them.)
+Mutating shared test data is a common cause of tests that pass alone but fail when run together. Prefer the methods that return a new array. (`toSorted` and friends are newer. They need Node.js 20 or later, and a browser from 2023 or later: Chrome 110, Firefox 115 or Safari 16. The playground runs your code in your browser, so the browser version matters there. In your own test project, Node.js matters, and the Node.js versions Playwright lists as supported all have them.)
 
 ## 5.4 Objects
 
@@ -386,6 +386,8 @@ console.log(original.tags, copy.tags);
 ```
 
 > **Testing tip:** if several tests share one test-data object and one test changes it, later tests see the change. Give each test its own copy (`structuredClone(baseUser)`) or build fresh data in each test.
+
+`structuredClone` is for plain data: objects, arrays, strings, numbers, dates, `Map` and `Set`. It can't copy a function. If the object holds one, it throws a `DataCloneError` ("… could not be cloned"). A class instance comes back as a plain object without its methods. For test data that contains functions, build a fresh object instead of cloning.
 
 ## 5.7 JSON
 

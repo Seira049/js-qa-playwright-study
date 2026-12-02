@@ -130,7 +130,7 @@ ORDER BY spent DESC;
 (3 rows)
 ```
 
-Each step can be tested on its own: run just the `order_totals` query and check it before building on it. Note the `NULL` customer: order 106 was paid but has no customer, which is the integrity problem from Appendix B showing up again.
+Each step can be tested on its own: run just the `order_totals` query and check it before building on it. Note the `NULL` customer: order 106 was paid but has no customer, which is the broken "every order has a customer" rule from Appendix B showing up again.
 
 ## C.3 Window functions
 
@@ -261,7 +261,7 @@ If `email` is `x' OR '1'='1`, the query becomes `... WHERE email = 'x' OR '1'='1
 
 ### A runnable example with node:sqlite
 
-Node.js includes a SQLite module, `node:sqlite` (added in v22.5.0, and marked "release candidate" in the current Node.js docs). The practice project uses it to check the sample database from a Playwright test:
+Node.js includes a SQLite module, `node:sqlite` (added in v22.5.0; its stability label depends on your Node.js version, and it was "release candidate" in the Node.js 24 docs we used). The class is called `DatabaseSync` in Node.js 24.18.0, which this book tests with. Newer Node.js versions call it `Database` and keep `DatabaseSync` as a deprecated alias, so check your version's docs. The practice project uses it to check the sample database from a Playwright test:
 
 ```ts title="practice/tests/db.spec.ts"
 import { test, expect } from "@playwright/test";

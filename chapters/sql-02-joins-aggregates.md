@@ -196,6 +196,8 @@ ORDER BY total_spent DESC;
 (3 rows)
 ```
 
+The three totals add up to 230.98. But adding up every non-cancelled order line directly gives 265.97. The missing 34.99 is order 106, which has no customer (`customer_id` is `NULL`), so the join to `customers` dropped it. An inner join through a foreign key that can be `NULL` silently removes rows from a total. Join from `orders` with `LEFT JOIN customers` if every order must be counted.
+
 ## B.6 CASE expressions
 
 `CASE` is SQL's `if`/`else` (Chapter 7). It returns a value depending on conditions, checked in order:
@@ -226,7 +228,7 @@ ORDER BY price;
 
 ## B.7 Integrity checks that find real bugs
 
-These queries should return **no rows** in healthy data. In a test environment, an unexpected row is a bug report.
+These queries look for rows that break a rule. If the rule holds, they return **no rows**, and an unexpected row is a finding to report. First write down the rule, because the database doesn't always enforce it. For this sample shop we decide that **every order has a customer**. The schema doesn't force that: `orders.customer_id` has no `NOT NULL`, so a query is how a test finds the exception. (A shop with guest checkout would allow it.)
 
 **Orders without a customer** (the sample data has one on purpose):
 

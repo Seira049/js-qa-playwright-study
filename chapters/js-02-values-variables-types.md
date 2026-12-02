@@ -195,10 +195,11 @@ undefined object bigint symbol
 object object function
 ```
 
-Two results are surprising:
+Three results are worth remembering:
 
 - **`typeof null` is `"object"`.** MDN calls this *"a bug in JavaScript that cannot be fixed due to backward compatibility."* To check for `null`, compare directly: `value === null`.
 - **`typeof [1, 2]` is `"object"`.** Arrays are objects. To check for an array, use `Array.isArray(value)`, which returns `true` or `false`.
+- **`typeof function () {}` is `"function"`.** Functions are objects too, but `typeof` gives them their own answer.
 
 `typeof` is especially useful in API tests, to confirm a field has the type you expect (for example, that `id` is a number and not the string `"1"`).
 
@@ -292,7 +293,7 @@ Infinity -Infinity NaN
 number
 ```
 
-`NaN` means "Not a Number", even though its type is `number`. It usually appears when converting text that isn't a number (next section). `NaN` is never equal to anything, **not even itself**, so check for it with `Number.isNaN()`:
+`NaN` means "Not a Number", even though its type is `number`. It usually appears when converting text that isn't a number (next section). With `==` and `===`, `NaN` is never equal to anything, **not even itself**, so check for it with `Number.isNaN()`. (A few tools, such as `Object.is` and `Array.prototype.includes`, do treat `NaN` as equal to itself. Chapter 3 mentions `Object.is`.)
 
 ```js run
 const value = Number("abc");
@@ -334,7 +335,7 @@ console.log(matches);
 
 ## 2.5 Converting text into numbers
 
-Text you read from a web page is **always a string**, even when it looks like a number. In Playwright, for example, `locator.textContent()` gives you a string (or `null`), so `"3"` from a cart badge isn't the number `3`. To do maths or compare numbers, convert first.
+Text you read from a web page arrives as **text**, even when it looks like a number. In Playwright, for example, `locator.textContent()` is typed `string | null`, so `"3"` from a cart badge is a string, not the number `3`, and TypeScript makes you handle the `null` case before you call string methods on it. To do maths or compare numbers, convert first.
 
 ```js run
 console.log(Number("42"), Number("19.99"), Number("  7  "));
@@ -434,7 +435,7 @@ console.log(isCreated);
 JavaScript has two values that mean "nothing here":
 
 - **`undefined`** usually means a value was never set. You get it from a `let` with no value, or by reading an object property that doesn't exist.
-- **`null`** means a value was **deliberately** set to empty. JavaScript never creates `null` by itself; a person or an API chose it.
+- **`null`** means a value is **intentionally** empty. A variable you forgot to set, or a property that isn't there, is always `undefined`, never `null`. `null` comes from someone writing it, or from an API or built-in that uses it for "no result" (for example `"abc".match(/\d/)` in Chapter 4, or `null` inside JSON).
 
 ```js run
 let token;
@@ -473,7 +474,7 @@ So in an API response, `"phone": null` (the field exists but is empty) is differ
 ```
 
 ```hint
-JSON has `null` but no `undefined`, so `nickname` disappears from the JSON text.
+An object is written `{ name: value, other: value }` (Chapter 5 covers objects fully), for example `const payload = { id: 7 };`. JSON has `null` but no `undefined`, so `nickname` disappears from the JSON text.
 ```
 
 ```checks

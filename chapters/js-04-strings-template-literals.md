@@ -266,12 +266,12 @@ false
 true
 ```
 
-To test that a list is sorted alphabetically the way a person would expect, compare with `localeCompare`. The default sort orders by character code, which puts every capital letter before any lowercase letter:
+To test that a list is sorted alphabetically the way a person would expect, compare with `localeCompare`. The default sort orders by character code (UTF-16 code units), so every capital letter from A to Z comes before any lowercase letter from a to z, and accented or non-Latin letters fall outside that pattern:
 
 ```js run
 const names = ["banana", "apple", "Cherry"];
 console.log([...names].sort());
-console.log([...names].sort((a, b) => a.localeCompare(b)));
+console.log([...names].sort((a, b) => a.localeCompare(b, "en")));
 ```
 
 ```output
@@ -279,7 +279,9 @@ console.log([...names].sort((a, b) => a.localeCompare(b)));
 [ 'apple', 'banana', 'Cherry' ]
 ```
 
-(`[...names]` makes a copy so the original array isn't changed. Chapter 5 explains copying and sorting arrays.)
+(`[...names]` makes a copy so the original array isn't changed. `(a, b) => a.localeCompare(b, "en")` is a small function written with an arrow, which Chapter 6 teaches. Chapter 5 explains copying and sorting arrays.)
+
+`localeCompare` follows the language rules it is given, and with no language it uses the ones of the computer that runs it. The same list can therefore sort differently on a colleague's machine or in CI. When a test depends on the exact order, name the language, as `"en"` does above.
 
 ## 4.7 A first look at regular expressions
 
@@ -307,9 +309,11 @@ The pieces you'll use most:
 | `^` / `$` | the start / the end of the string |
 | `\d` | one digit (0–9) |
 | `+` | one or more of the thing before it |
-| `.` | any single character |
-| `.*` | any text (zero or more characters) |
+| `.` | any single character except a line break |
+| `.*` | any text on one line (zero or more characters) |
 | `i` after the closing `/` | ignore case |
+
+To let `.` match line breaks too, add the `s` flag after the closing `/`. That matters for text that spans several lines.
 
 `match` returns what was found, or `null`:
 

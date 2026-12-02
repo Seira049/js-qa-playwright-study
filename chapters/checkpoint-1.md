@@ -77,12 +77,13 @@ const __r = [
   { title: "profile", status: "failed", durationMs: 1250 },
 ];
 const __copy = JSON.stringify(__r);
-__book.test("summarize counts every status", () => JSON.stringify(summarize(__r)) === '{"total":5,"passed":2,"failed":2,"skipped":1}');
+__book.test("summarize counts every status", () => { const s = summarize(__r); return s.total === 5 && s.passed === 2 && s.failed === 2 && s.skipped === 1; });
 __book.test("summarize works for an empty list", () => { const s = summarize([]); return s.total === 0 && s.passed === 0 && s.failed === 0 && s.skipped === 0; });
 __book.test("formatDuration under a second", () => formatDuration(850) === "850 ms" && formatDuration(0) === "0 ms" && formatDuration(999) === "999 ms");
 __book.test("formatDuration in seconds, one decimal", () => formatDuration(2300) === "2.3 s" && formatDuration(1000) === "1.0 s" && formatDuration(1250) === "1.3 s");
 __book.test("failedTitles is sorted", () => JSON.stringify(failedTitles(__r)) === '["checkout","profile"]' && JSON.stringify(failedTitles([{ title: "b", status: "failed", durationMs: 1 }, { title: "a", status: "failed", durationMs: 1 }])) === '["a","b"]');
 __book.test("slowest finds the longest test", () => slowest(__r)?.title === "checkout" && slowest([]) === undefined);
+__book.test("slowest returns the first one when two tests tie", () => slowest([{ title: "a", status: "passed", durationMs: 5 }, { title: "b", status: "passed", durationMs: 5 }])?.title === "a");
 __book.test("the report matches exactly", () => buildReport(__r) === "Run: 5 tests, 2 passed, 2 failed, 1 skipped\nSlowest: checkout (2.3 s)\nFailed: checkout, profile");
 __book.test('"Failed: none" when nothing failed', () => buildReport([{ title: "a", status: "passed", durationMs: 10 }]) === "Run: 1 tests, 1 passed, 0 failed, 0 skipped\nSlowest: a (10 ms)\nFailed: none");
 __book.test('an empty list throws Error("No results")', () => { try { buildReport([]); return false; } catch (e) { return e instanceof Error && e.message === "No results"; } });

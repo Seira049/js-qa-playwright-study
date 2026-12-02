@@ -51,7 +51,7 @@ false
 3
 ```
 
-`Boolean("false")` is `true`, because any non-empty string is truthy (Chapter 3). Compare with the exact text instead. Convert numbers with `Number()` and check for `NaN` (Chapter 2). Even assigning a number stores a string: after `process.env.N = 5`, `typeof process.env.N` is `"string"`.
+`Boolean("false")` is `true`, because any non-empty string is truthy (Chapter 3). Compare with the exact text instead. Convert numbers with `Number()` and check for `NaN` (Chapter 2). Node even turns a number you assign into a string (after `process.env.N = 5`, `typeof process.env.N` is `"string"`), but the Node.js docs mark that automatic conversion as deprecated. Assign strings yourself: `process.env.N = "5"`.
 
 ### Failing early with a clear message
 
@@ -90,20 +90,23 @@ Node.js can load it itself, without any library:
 
 ```ts title="playwright.config.ts (excerpt)"
 import { defineConfig } from "@playwright/test";
+import fs from "node:fs";
 import path from "node:path";
-
-process.loadEnvFile(path.join(import.meta.dirname, ".env"));
+const envFile = path.join(import.meta.dirname, ".env");
+if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 
 export default defineConfig({
   use: { baseURL: process.env.BASE_URL },
 });
 ```
 
-We checked this pattern with Playwright 1.65.1: a value from the `.env` file reached the tests through `process.env`. If the file is missing, `loadEnvFile` throws `ENOENT`. The Playwright docs show the same idea with the `dotenv` package, which older projects use.
+We checked this pattern with Playwright 1.65.1: a value from the `.env` file reached the tests through `process.env`. If the file is missing, `loadEnvFile` throws `ENOENT`, which is why the example checks that the file exists first. In CI there is usually no `.env` file, because the secrets arrive as real environment variables. We checked both cases with Playwright 1.65.1: without a `.env` file the config loads and uses the environment's values. The Playwright docs show the same idea with the `dotenv` package, which older projects use.
 
 A variable that's **already set** in the environment (for example by CI) wins over the value in the file. That's what lets CI supply real secrets while your laptop uses the `.env` file.
 
 > **Keep secrets out of Git.** Add `.env` to `.gitignore`, and commit a `.env.example` with the variable names and dummy values instead, so others know what to set. Never print secrets in test output or logs. In CI, use the platform's secret storage.
+>
+> **Traces and reports can contain secrets too.** A Playwright trace records the values your test types. We opened the trace of a test that filled a password field with `fill()`, and the password was in the trace file. Anyone who can download the trace or the HTML report from a CI run can read it. Use throwaway test accounts, not real passwords, and keep traces from runs with real credentials private.
 
 ## 14.3 File paths with node:path
 

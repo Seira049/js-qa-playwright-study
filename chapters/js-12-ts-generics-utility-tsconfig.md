@@ -253,6 +253,7 @@ The options that matter most for test code:
 | `noUncheckedIndexedAccess` | `items[0]` has type `T \| undefined`, because the index might not exist |
 | `verbatimModuleSyntax` | requires `import type` for type-only imports (Chapter 8) |
 | `moduleDetection: "force"` | treats every file as a module, which avoids the `name` clash from Chapter 1 |
+| `allowImportingTsExtensions` | lets imports end in `.ts`, which Node's type stripping requires (Chapter 8). Needs `noEmit` (or `rewriteRelativeImportExtensions`). |
 | `include` | which files to check, e.g. `["tests", "pages", "playwright.config.ts"]` |
 
 ### TypeScript in a Playwright project
@@ -313,7 +314,7 @@ function buildProduct(): Product {
 // 3. Define CreateProductRequest: Product without the id (use Omit).
 type CreateProductRequest = Product;
 
-// 4. Use Record to count products per category.
+// 4. Annotate perCategory with Record, so TypeScript knows it has one number per category.
 const perCategory = { books: 0, games: 0, music: 0 };
 
 const lastLetter: string | undefined = lastItem(["a", "b"]);

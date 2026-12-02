@@ -222,6 +222,8 @@ Note the difference: `square` is the function itself; `square(5)` *calls* it and
 
 ### Scope: where a variable is visible
 
+(`if (true) { … }`, used in the next example, runs the block when the condition is true. Chapter 7 covers `if`.)
+
 A variable declared with `let` or `const` exists only inside the `{ … }` block where it's declared. Code outside the block can't see it:
 
 ```js run
@@ -377,7 +379,7 @@ const buildProduct = () => ({});
 
 // 3. isPositiveNumber(value): true only for numbers greater than 0.
 //    It must return false for NaN, for 0, and for the string "5".
-const isPositiveNumber = (value: unknown): boolean => false;
+const isPositiveNumber = (value: number | string): boolean => false;
 
 console.log(formatStatus(200), formatStatus(404));
 console.log(buildProduct({ price: 25 }));
@@ -411,7 +413,7 @@ const buildProduct = (overrides: { name?: string; price?: number; inStock?: bool
 });
 
 // typeof rules out strings; NaN > 0 is false, so NaN is handled too
-const isPositiveNumber = (value: unknown): boolean => typeof value === "number" && value > 0;
+const isPositiveNumber = (value: number | string): boolean => typeof value === "number" && value > 0;
 
 console.log(formatStatus(200), formatStatus(404));
 console.log(buildProduct({ price: 25 }));

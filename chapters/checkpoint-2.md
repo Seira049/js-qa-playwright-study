@@ -1,6 +1,6 @@
 This project pulls Chapters 9 to 16 together. You'll write a small, typed module that loads orders from an API, **checks** that the data really has the shape it should, and answers a few questions about it. This is everyday work in API tests: never trust a response until you've checked it.
 
-You'll use classes and custom errors, `async`/`await`, types and unions, type guards, `Record`, dates, and `Map` or `Set`. The book checks your module automatically with **ten checks**, and TypeScript must report no problems.
+You'll use classes and custom errors, `async`/`await`, types and unions, type guards, `Record`, dates, and `Map` or `Set`. The book checks your module automatically, and TypeScript must report no problems.
 
 ## The brief
 
@@ -21,7 +21,7 @@ Write and **export**:
 | `type Status` | `"paid" \| "pending" \| "cancelled"` |
 | `interface Order` | `id: number`, `customer: string`, `total: number`, `status: Status`, `createdAt: string` |
 | `class ValidationError` | extends `Error`. Has a `readonly index: number`, `name` `"ValidationError"`, and the message `Order at index <n> is invalid` |
-| `isOrder(value: unknown): value is Order` | a type guard. Every field must have the right type, `status` must be one of the three values, and `createdAt` must parse to a real date |
+| `isOrder(value: unknown): value is Order` | a type guard. Every field must have the right type, `status` must be one of the three values, and `createdAt` must be text that parses to a date (`new Date(text)` must not be `Invalid Date`) |
 | `parseOrders(json: string): Order[]` | parses the text. If the top level isn't an array, throw `ValidationError` with index `-1`. Otherwise throw `ValidationError` for the **first** item that isn't an order |
 | `loadOrders(fetchText: () => Promise<string>): Promise<Order[]>` | `await`s the text, then parses it |
 | `revenueByStatus(orders: Order[]): Record<Status, number>` | total per status, rounded to 2 decimals. Every status is present, with `0` if there are none |
@@ -42,7 +42,7 @@ export interface Order {
   id: number;
 }
 
-export function isOrder(value: unknown): boolean {
+export function isOrder(value: unknown): value is Order {
   return false;
 }
 
@@ -65,11 +65,13 @@ let __orders: any[] = [];
 try { __orders = await loadOrders(async () => __json); } catch { __orders = []; }
 __book.test("isOrder accepts a valid order", () => isOrder(__good) === true);
 __book.test("isOrder rejects wrong types and unknown statuses", () => !isOrder({ ...__good, id: "1" }) && !isOrder({ ...__good, status: "refunded" }) && !isOrder({ ...__good, total: undefined }) && !isOrder(null) && !isOrder("order"));
-__book.test("isOrder rejects an impossible date", () => !isOrder({ ...__good, createdAt: "soon" }));
+__book.test("isOrder rejects a createdAt that is not a date", () => !isOrder({ ...__good, createdAt: "soon" }));
+__book.test("isOrder is a type guard (value is Order)", () => /function\s+isOrder\s*\([^)]*\)\s*:\s*value\s+is\s+Order\b/.test(__book.source));
+__book.test("everything in the brief is exported", () => ["Status", "Order", "ValidationError", "isOrder", "parseOrders", "loadOrders", "revenueByStatus", "latestOrder", "customersWithMultipleOrders"].every((n) => new RegExp("export\\s+(async\\s+)?(function|class|interface|type|const)\\s+" + n + "\\b|export\\s*\\{[^}]*\\b" + n + "\\b").test(__book.source)));
 __book.test("parseOrders throws ValidationError for the first bad item, with its index", () => { const e: any = __errAt(() => parseOrders(JSON.stringify([__good, { ...__good, status: "x" }, { id: "bad" }]))); return e instanceof ValidationError && e instanceof Error && e.index === 1 && e.name === "ValidationError" && e.message === "Order at index 1 is invalid"; });
 __book.test("parseOrders throws with index -1 when the JSON isn't an array", () => { const e: any = __errAt(() => parseOrders('{"orders": []}')); return e instanceof ValidationError && e.index === -1; });
 __book.test("loadOrders awaits and parses the text", () => __orders.length === 5 && __orders[0].customer === "ana@test.io");
-__book.test("revenueByStatus totals every status, rounded", () => JSON.stringify(revenueByStatus(__orders)) === JSON.stringify({ paid: 84.98, pending: 9.5, cancelled: 0.3 }));
+__book.test("revenueByStatus totals every status, rounded", () => { const r: any = revenueByStatus(__orders); return r.paid === 84.98 && r.pending === 9.5 && r.cancelled === 0.3; });
 __book.test("revenueByStatus has every status even when empty", () => { const r: any = revenueByStatus([]); return r.paid === 0 && r.pending === 0 && r.cancelled === 0; });
 __book.test("latestOrder finds the newest order", () => latestOrder(__orders)?.id === 3 && latestOrder([]) === undefined);
 __book.test("customersWithMultipleOrders is sorted", () => JSON.stringify(customersWithMultipleOrders(__orders)) === '["ana@test.io","ben@test.io"]');

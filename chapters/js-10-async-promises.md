@@ -223,7 +223,7 @@ try {
 Timed out after 50 ms
 ```
 
-(Playwright actions and assertions already have their own timeouts, so you won't need this for them.)
+This stops the **waiting**, not the work. `wait(200, "data")` keeps running in the background after the timeout wins, and anything it does (an API call, a file write) still happens. To stop the work itself, use the operation's own cancellation, such as an `AbortController` with `fetch`. (Playwright actions and assertions already have their own timeouts, so you won't need this for them.)
 
 ## 10.6 Loops and await
 
@@ -393,8 +393,8 @@ console.log(dashboard);
 ```
 
 ```exercise js title="Fix the async loop"
-// saveAll should save every name, one after another, and only return
-// when they're all saved. Right now it returns too early.
+// saveAll should save every name, and only return when they're all saved.
+// Right now it returns too early. (Saving one after another is the simplest fix.)
 const saved = [];
 const save = (name) => new Promise((resolve) => setTimeout(() => { saved.push(name); resolve(); }, 20));
 

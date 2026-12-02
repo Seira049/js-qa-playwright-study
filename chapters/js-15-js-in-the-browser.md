@@ -29,7 +29,7 @@ The DOM APIs you'll most often see:
 | `el.classList.contains("active")` | whether the element has a CSS class |
 | `getComputedStyle(el).display` | the final CSS value after all styles are applied |
 
-You've seen CSS selectors in Chapter 18 (`.price`, `#email`). Playwright's locators improve on `querySelector`: they wait, retry, and find elements the way users do.
+CSS selectors such as `.price` and `#email` come back in Chapter 18. Playwright's locators improve on `querySelector`: they wait, retry, and find elements the way users do.
 
 ## 15.2 page.evaluate: running code in the page
 
@@ -88,7 +88,7 @@ Only **one** argument can be passed. To send several values, pass an object or a
 
 ### What can come back
 
-The return value travels from the browser back to Node.js, so it must be **serialisable** data: strings, numbers, booleans, `null`, arrays, and plain objects. The API docs add that `NaN`, `Infinity`, `-Infinity`, and `-0` also survive the trip, and that a non-serialisable result comes back as `undefined`. A DOM element is not data: it belongs to the page. (When we returned `document.querySelector("h1")` with Playwright 1.65.1, the test received a placeholder string, `"ref: <Node>"`, not the element.) Return the information you need instead, such as its text or an attribute. If the function returns a promise (an `async` function), `evaluate` waits for it.
+The return value travels from the browser back to Node.js, so it must be **serialisable** data: strings, numbers, booleans, `null`, arrays, and plain objects. The API docs add that `NaN`, `Infinity`, `-Infinity`, and `-0` also survive the trip, and that a non-serialisable result comes back as `undefined`. A DOM element is not data: it belongs to the page. (The docs say a non-serialisable result becomes `undefined`, but when we returned `document.querySelector("h1")` with Playwright 1.65.1, the test received a placeholder string, `"ref: <Node>"`. Either way, you don't get the element.) Return the information you need instead, such as its text or an attribute. If the function returns a promise (an `async` function), `evaluate` waits for it.
 
 ### locator.evaluate: start from an element
 
@@ -159,7 +159,7 @@ qa@test.io
 []
 ```
 
-The practice site keeps the signed-in user in `localStorage` and sets no cookies. That's why Chapter 20's saved sign-in file contained `localStorage` but an empty `cookies` list. Storage values are always **strings**, like environment variables (Chapter 14). Apps that store objects use `JSON.stringify`, so read them back with `JSON.parse`.
+The practice site keeps the signed-in user in `localStorage` and sets no cookies. That's why the saved sign-in file you'll create in Chapter 20 will contain `localStorage` but an empty `cookies` list. Storage values are always **strings**, like environment variables (Chapter 14). Apps that store objects use `JSON.stringify`, so read them back with `JSON.parse`.
 
 To **set** values before the page's own scripts run, use `page.addInitScript(...)`, which runs a function in the page before each page load.
 
@@ -288,7 +288,7 @@ console.log(affordableInStock(products, 50));
 
 ## Try it
 
-> Run these in the `practice` folder (Chapter 17), then compare with the solutions.
+> These tasks run in the `practice` project from Chapter 17, and they use the locator and assertion methods that Chapters 18 and 19 teach. If you haven't read those chapters yet, come back to this section after Chapter 19. Then compare with the solutions.
 
 1. On the dashboard, use `page.evaluate` to return the number of **disabled** buttons on the page. (Hint: `document.querySelectorAll("button:disabled")`.)
 2. Sign in, then use `page.evaluate` to **remove** the `practice-user` item from `localStorage`, reload the page, and assert that it now says "Not signed in".

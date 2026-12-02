@@ -13,7 +13,7 @@ A real test project has many files: test files, page objects, helpers, test data
 
 ## 8.1 Why modules?
 
-Without modules, every file would share one global space, and you'd have the name clashes from Chapter 1. A **module** is a file with its own scope: nothing in it is visible to other files unless it's **exported**, and nothing from another file is available unless it's **imported**.
+Without modules, the `<script>` tags on a web page all share one global space, so two files can clash over the same name. A **module** is a file with its own scope: nothing in it is visible to other files unless it's **exported**, and nothing from another file is available unless it's **imported**.
 
 That gives you:
 
@@ -76,7 +76,7 @@ console.log(formatPrice(5));
 $5.00
 ```
 
-A file can have both: `import formatPrice, { BASE_URL } from "./helpers.js";`.
+A file can have both. If `format-price.js` also exported `export const CURRENCY = "USD";`, you could write `import formatPrice, { CURRENCY } from "./format-price.js";`.
 
 > **Named or default?** Many teams prefer named exports, because the name is the same everywhere it's used and editors can find and rename it reliably. With a default export, every file can call it something different. Playwright's own package uses named exports: `test`, `expect`, `defineConfig`.
 
@@ -86,10 +86,10 @@ A file can have both: `import formatPrice, { BASE_URL } from "./helpers.js";`.
 
 ```js
 import * as helpers from "./helpers.js";
-console.log(Object.keys(helpers)); // [ 'BASE_URL', 'buildUser', 'default' ]
+console.log(Object.keys(helpers)); // [ 'BASE_URL', 'buildUser' ]
 ```
 
-The default export appears under the key `default`. Private values such as `secret` aren't there.
+Private values such as `secret` aren't there. If the module had a default export, it would appear under the key `default`.
 
 ## 8.4 Import paths
 
@@ -109,6 +109,8 @@ Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/Users/you/qa/helpers' importe
 ```
 
 The same rule applies to `.ts` files run with Node's type stripping (Chapter 1): you write `import { greet } from "./types.ts";`.
+
+If you also type-check with `npx tsc --noEmit`, TypeScript rejects that `.ts` extension: `error TS5097: An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled`. Turn on `allowImportingTsExtensions` in `tsconfig.json` (it works together with `--noEmit`), or `rewriteRelativeImportExtensions` if `tsc` will also write the JavaScript files. The file that `tsc --init` creates has neither, and its `"module": "nodenext"` setting also needs `"type": "module"` in `package.json` (section 8.5). Chapter 12 explains `tsconfig.json`.
 
 Playwright Test is different: it transforms your test files itself, and in Playwright projects you'll commonly see imports **without** an extension, such as `import { LoginPage } from "../pages/login-page";`. Both styles work there. Follow whatever the project already does.
 
@@ -152,7 +154,7 @@ Node.js's built-in modules use the `node:` prefix, for example `import fs from "
 
 ## 8.7 Modules in TypeScript
 
-TypeScript uses the same `import` and `export` syntax, and you can export **types** as well as values:
+TypeScript uses the same `import` and `export` syntax, and you can export **types** as well as values. An `interface` gives a name to the shape of an object: here, a `User` has a number `id` and a text `name`. Chapter 11 covers interfaces fully.
 
 ```ts title="types.ts"
 export interface User {
@@ -235,7 +237,7 @@ console.log(buildOrder(20), formatTotal(20));
 ```checks
 __book.test("DEFAULT_TIMEOUT is a named export", () => /export\s+const\s+DEFAULT_TIMEOUT\b/.test(__book.source) || /export\s*\{[^}]*\bDEFAULT_TIMEOUT\b[^}]*\}/.test(__book.source));
 __book.test("buildOrder is a named export", () => /export\s+function\s+buildOrder\b/.test(__book.source) || /export\s*\{[^}]*\bbuildOrder\b[^}]*\}/.test(__book.source));
-__book.test("formatTotal is the default export", () => /export\s+default\s+(function\s+)?formatTotal\b/.test(__book.source));
+__book.test("formatTotal is the default export", () => /export\s+default\s+(function\s+)?formatTotal\b/.test(__book.source) || /export\s*\{[^}]*\bformatTotal\s+as\s+default\b[^}]*\}/.test(__book.source));
 __book.test("nextId is not exported", () => !/export\s+(function|const|let)\s+nextId\b/.test(__book.source) && !/export\s*\{[^}]*\bnextId\b[^}]*\}/.test(__book.source));
 __book.test("the helpers still work", () => buildOrder(5).total === 5 && formatTotal(5) === "$5.00");
 ```

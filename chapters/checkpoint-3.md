@@ -1,4 +1,4 @@
-This project pulls Part 2 to Part 4 together. You'll write a **smoke suite**: a small set of tests that checks the most important things in the practice shop still work. Teams run a smoke suite after every change, so it has to be fast, reliable, and good at spotting real problems.
+This project puts the Playwright skills from Part 2 to work: locators, assertions, and organising tests. (The API tests, mocking, debugging, and CI from Parts 3 and 4 aren't checked here.) You'll write a **smoke suite**: a small set of tests that checks the most important things in the practice shop still work. Teams run a smoke suite after every change, so it has to be fast, reliable, and good at spotting real problems.
 
 Here's the twist. The practice project can serve **five broken copies** of the shop, each with one realistic bug. Your suite must **pass** on the working shop and **fail** on every broken copy. The checker tells you which bugs your suite missed, but not how to catch them: that's your job as the tester.
 
@@ -17,7 +17,7 @@ Write tests in `practice/tests/checkpoint/smoke.spec.ts` that cover:
 Rules, from Part 2:
 
 - Use user-facing locators (Chapter 18), and web-first assertions that retry (Chapter 19). No `waitForTimeout`.
-- Keep each test independent (Chapter 20). The page objects in `practice/pages/` are there to use.
+- Keep each test independent (Chapter 20): it must work on its own, in any order. The checker runs your suite on a fresh port and **without** the `setup` project (`--no-deps`), so the saved sign-in file from Chapter 20 isn't there. Tests that need a signed-in user sign in themselves, for example through `LoginPage`. The page objects in `practice/pages/` are there to use.
 - Give each test a name that says what it proves.
 
 ## Check your suite
@@ -43,7 +43,7 @@ Checking tests/checkpoint
 6/6 🏁 Checkpoint complete!
 ```
 
-A suite that only tests signing in gets 3/6, with `❌ missed: your suite passed on this broken shop` next to the three bugs it can't see. The starter file contains only a `test.fixme`, so it reports `❌ no tests found` until you write real tests.
+A suite that only covers the first two items of the brief (a valid sign-in and a wrong password) gets 3/6: the working shop, plus the two login bugs. The other three bugs get `❌ missed: your suite passed on this broken shop`. The starter file contains only a `test.fixme`, so it reports `❌ no tests found` until you write real tests.
 
 You can also open one broken copy yourself to see the bug: run `BUG=cart-stuck npm run serve` (on Windows PowerShell: `$env:BUG = "cart-stuck"; npm run serve`), then visit http://localhost:3000/practice/login.html.
 

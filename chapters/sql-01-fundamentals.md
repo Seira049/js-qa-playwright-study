@@ -29,7 +29,7 @@ A relational database stores data in **tables**. Each **row** is one record, and
 | `orders` | an order | `id`, `customer_id`, `status`, `ordered_at` |
 | `order_items` | one product line in an order | `order_id`, `product_id`, `quantity`, `unit_price` |
 
-`id` is each table's **primary key**: a value that identifies exactly one row. `orders.customer_id` is a **foreign key**: it holds a `customers.id`, which links an order to its customer. Appendix B joins tables through these links.
+In `customers`, `products`, and `orders`, `id` is the table's **primary key**: a value that identifies exactly one row. `order_items` is a **join table** and has no `id`: each row links one order to one product and records the quantity and the price at that time. (A real database would usually make `(order_id, product_id)` its primary key. The sample schema leaves that out to stay short.) `orders.customer_id` is a **foreign key**: it holds a `customers.id`, which links an order to its customer. Appendix B joins tables through these links.
 
 ## A.3 SELECT: reading data
 

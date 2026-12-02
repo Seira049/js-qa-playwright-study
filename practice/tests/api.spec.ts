@@ -44,7 +44,7 @@ test.describe("users API", () => {
     const headers = { Authorization: `Bearer ${token}` };
 
     // A unique email, so parallel tests and repeated runs never collide
-    const email = `chen-${Date.now()}@test.io`;
+    const email = `chen-${crypto.randomUUID()}@test.io`;
     const created = await request.post("/api/users", { headers, data: { name: "Chen Wu", email } });
     expect(created.status()).toBe(201);
     const user = await created.json();

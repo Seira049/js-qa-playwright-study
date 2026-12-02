@@ -208,7 +208,7 @@ Large suites can be split across several machines with `--shard`: `npx playwrigh
 
 ## Try it
 
-1. In the practice project, change one expected text in `tests/actions.spec.ts` so the test fails, run it with `--trace on`, and open the trace with `npx playwright show-trace`. Find the action where it failed, and look at the DOM snapshot.
+1. In the practice project, change one expected text in `tests/actions.spec.ts` so the test fails, run it with `--trace on`, and open the trace with `npx playwright show-trace`. Find the action where it failed, and look at the DOM snapshot. Then **change the text back**, so the next steps start from a passing suite.
 2. Run `npx playwright test --ui`, pick a test, and use the locator picker to find a locator for the **Sort by** dropdown.
 3. Run `npx playwright test --repeat-each=5`. Do all tests pass every time?
 
