@@ -1,6 +1,6 @@
 """Insert practice blocks at the end of topic sections.
 
-Usage: python3 add-practices.py <chapter.md> <practices.md>
+Usage: python3 add-practices.py <chapter.md> <practices.md>   (practices.md is a scratch file you write; nothing is kept)
 
 practices.md holds sections like:
     @@ 1.3 Printing values with console.log

@@ -217,7 +217,7 @@ const response = { id: "42", tags: ["smoke"], owner: null };
 ```checks
 __book.test('line 1 is "string"', () => __book.logs[0] === "string");
 __book.test("line 2 is true, using Array.isArray", () => __book.logs[1] === "true" && /Array\.isArray\(/.test(__book.source));
-__book.test("line 3 is true, using === null", () => __book.logs[2] === "true" && /===\s*null/.test(__book.source));
+__book.test("line 3 is true, using === null", () => __book.logs[2] === "true" && /(===\s*null|null\s*===)/.test(__book.source));
 ```
 
 ```solution
@@ -320,7 +320,8 @@ console.log(matches);
 
 ```checks
 __book.test("matches is true", () => matches === true);
-__book.test("total is rounded with Math.round", () => /Math\.round\(/.test(__book.source));
+__book.test("matches is worked out from total (not typed in)", () => /matches\s*=\s*[^;]*\btotal\b/.test(__book.source));
+__book.test("total is rounded or compared with a tolerance (not compared exactly)", () => /Math\.round\(|toFixed\(|Math\.abs\(|EPSILON/.test(__book.source));
 ```
 
 ```solution
@@ -371,7 +372,7 @@ console.log(count, typeof count);
 
 ```checks
 __book.test("count is the number 12", () => count === 12);
-__book.test("uses parseInt with base 10", () => /parseInt\(\s*badgeText\s*,\s*10\s*\)/.test(__book.source));
+__book.test("count is worked out from badgeText (not typed in)", () => /count\s*=\s*[^;]*\bbadgeText\b/.test(__book.source));
 ```
 
 ```solution
@@ -412,7 +413,7 @@ A comparison already gives `true` or `false`: `const isCreated = statusCode === 
 
 ```checks
 __book.test("isCreated is true", () => isCreated === true);
-__book.test("isCreated comes from a === comparison", () => /isCreated\s*=\s*statusCode\s*===\s*201/.test(__book.source));
+__book.test("isCreated comes from a === comparison with statusCode", () => /isCreated\s*=\s*[^;]*\bstatusCode\b[^;]*===|isCreated\s*=\s*[^;]*===[^;]*\bstatusCode\b/.test(__book.source));
 ```
 
 ```solution
@@ -513,6 +514,7 @@ const settings = { retries: 0 };
 ```
 
 ```checks
+__book.test("tags and settings are still declared with const", () => /\bconst\s+tags\b/.test(__book.source) && /\bconst\s+settings\b/.test(__book.source));
 __book.test('tags is ["smoke", "regression"]', () => JSON.stringify(tags) === '["smoke","regression"]');
 __book.test("settings.retries is 2", () => settings.retries === 2);
 __book.test("prints both", () => __book.logs.at(-1) === "[ 'smoke', 'regression' ] { retries: 2 }");
@@ -591,7 +593,7 @@ A union type lists the allowed types with `|`: `string | null`.
 
 ```checks
 __book.test("lastError is null", () => lastError === null);
-__book.test("the type is string | null", () => /lastError\s*:\s*(string\s*\|\s*null|null\s*\|\s*string)\s*=/.test(__book.source));
+__book.test("the type is a union of string and null", () => /lastError\s*:\s*[^=]*\bstring\b[^=]*\|[^=]*=|lastError\s*:\s*[^=]*\|[^=]*\bstring\b[^=]*=/.test(__book.source) && /lastError\s*:\s*[^=]*\bnull\b/.test(__book.source));
 ```
 
 ```solution

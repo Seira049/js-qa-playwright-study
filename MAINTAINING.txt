@@ -58,7 +58,10 @@ assistant. Read it before making a change.
               rejects new Date("2026-02-30") and formats dates differently,
               so run all three after changing date, Intl, or fetch examples;
             npm run check -- --links checks that every source link works;
-            npm run check -- --base=https://js-qa-playwright-study.vercel.app tests the live site)
+            npm run check -- --base=https://js-qa-playwright-study.vercel.app tests the live site;
+            npm run check:variants feeds tools/variants.mjs (right and wrong learner answers)
+            to every practice check, to prove each check accepts valid answers and rejects wrong ones;
+            add variants when you add or change a practice)
 
   It also checks cross-references: every "Chapter N" and "section N.M" in the
   text must exist, and practice titles must be unique within a chapter.

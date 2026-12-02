@@ -280,8 +280,10 @@ result.click();
 In Node.js and Chrome this prints `TypeError: Cannot read properties of undefined (reading 'click')`. Firefox and Safari word the message differently, but the error type is the same.
 
 ```practice js title="Read the error, then fix it"
-// Run this first and read the error message: what type of error is it,
-// and on which line? Then fix line 3 so the program prints 3, then done.
+// 1. Run this first and read the error message: what type of error is it,
+//    and on which line?
+// 2. Fix the problem by changing the `const title` line only, so the output is:
+//    checking title / 3 / done
 const title = undefined;
 console.log("checking title");
 console.log(title.length);
@@ -294,6 +296,7 @@ The error is a `TypeError`: you can't read `.length` of `undefined`. Give `title
 
 ```checks
 __book.test("no error is thrown", () => __book.errors.length === 0);
+__book.test("the program still prints title.length", () => /console\.log\(\s*title\.length\s*\)/.test(__book.source));
 __book.test("prints checking title, 3, done", () => JSON.stringify(__book.logs) === '["checking title","3","done"]');
 ```
 
